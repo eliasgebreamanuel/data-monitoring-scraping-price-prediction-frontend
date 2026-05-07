@@ -3,7 +3,7 @@ import type { UserRegisterPayload } from '@/app/lib/services/userService'
 
 type MicroserviceRegisterPayload = {
   first_name: string
-  middle_name: string
+  middle_name?: string
   last_name: string
   email: string
 }
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   const firstName = payload.firstName?.trim()
   const lastName = payload.lastName?.trim()
   const email = payload.email?.trim()
-  const middleName = payload.middleName?.trim() || firstName
+  const middleName = payload.middleName?.trim()
 
   if (!firstName || !lastName || !email) {
     return NextResponse.json({ message: 'Missing required user fields.' }, { status: 400 })
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
 
   const microservicePayload: MicroserviceRegisterPayload = {
     first_name: firstName,
-    middle_name: middleName,
+    ...(middleName && { middle_name: middleName }),
     last_name: lastName,
     email,
   }

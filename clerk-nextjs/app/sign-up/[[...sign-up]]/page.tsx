@@ -54,7 +54,7 @@ export default function SignUpPage() {
     const lastName = form.lastName.trim()
     const email = form.email.trim()
 
-    if (!firstName || !middleName || !lastName || !email || !form.password || !form.confirmPassword) {
+    if (!firstName || !lastName || !email || !form.password || !form.confirmPassword) {
       setError('All fields are required.')
       return
     }
@@ -146,14 +146,14 @@ export default function SignUpPage() {
               </form>
             ) : (
               <form className="space-y-4" onSubmit={onVerifyEmail}>
-                <h2 className="text-xl font-semibold text-slate-900">Verify email</h2>
-                <p className="text-sm text-slate-600">Enter the code sent to your email to finish account creation.</p>
-                <input className="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Verification code" value={verificationCode} onChange={(e) => setVerificationCode(e.target.value)} />
+                <h2 className="text-xl font-semibold text-black">Verify email</h2>
+                <p className="text-sm text-black">Enter the code sent to your email to finish account creation.</p>
+                <input className="w-full rounded-lg border border-slate-300 px-3 py-2 text-black" placeholder="Verification code" value={verificationCode} onChange={(e) => setVerificationCode(e.target.value)} />
                 {error ? <p className="text-sm text-red-600">{error}</p> : null}
                 <button type="submit" disabled={isSubmitting} className="w-full rounded-lg bg-slate-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
                   {isSubmitting ? 'Verifying...' : 'Verify and continue'}
                 </button>
-                {!isLoaded ? <p className="text-xs text-slate-500">Loading authentication...</p> : null}
+                {!isLoaded ? <p className="text-xs text-black">Loading authentication...</p> : null}
               </form>
             )}
           </div>

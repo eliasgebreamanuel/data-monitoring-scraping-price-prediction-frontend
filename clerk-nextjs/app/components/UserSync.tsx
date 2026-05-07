@@ -44,8 +44,7 @@ export function UserSync() {
     const firstName = user.firstName ?? fallbackName.firstName
     const lastName = user.lastName ?? fallbackName.lastName
     const middleNameRaw = user.unsafeMetadata?.middleName
-    const middleNameFromMetadata = typeof middleNameRaw === 'string' ? middleNameRaw.trim() : ''
-    const middleName = middleNameFromMetadata || firstName
+    const middleName = typeof middleNameRaw === 'string' ? middleNameRaw.trim() : ''
     const email = user.primaryEmailAddress?.emailAddress ?? ''
 
     void (async () => {
