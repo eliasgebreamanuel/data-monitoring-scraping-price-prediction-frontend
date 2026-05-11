@@ -65,7 +65,7 @@ export default function EditProject({ params }: { params: Promise<{ id: string }
         milestone_end_date: form.milestone_end_date,
         owner_uuid: form.owner_uuid, // Keep the same owner
         permit_numbers: typeof form.permit_numbers === 'string' 
-            ? form.permit_numbers.split(",").map((p: string) => p.trim()).filter(p => p !== "")
+            ? form.permit_numbers.split(",").map((p: string) => p.trim()).filter((p: string) => p !== "")
             : form.permit_numbers,
       };
 
