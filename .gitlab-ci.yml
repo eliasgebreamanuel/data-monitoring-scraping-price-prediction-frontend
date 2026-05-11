@@ -3,19 +3,16 @@ stages:
   - test
   - deploy
 
-# Stage 1: Build
 build_job:
   stage: build
   script:
     - echo "Building application..."
 
-# Stage 2: Test
 test_job:
   stage: test
   script:
     - echo "Running tests..."
 
-# Stage 3: Deploy
 deploy_job:
   stage: deploy
   before_script:
@@ -26,14 +23,15 @@ deploy_job:
     - echo "Attempting to connect to $SERVER_IP..."
     - |
       ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "
-        # 1. If .git doesn't exist, the folder is broken or empty. Wipe and Clone.
+        # 1. Clean up if it's a broken directory
         if [ ! -d /var/www/frontend/.git ]; then
           echo 'Folder is not a git repo. Cleaning and Cloning fresh...'
-          sudo rm -rf /var/www/frontend/*
-          sudo rm -rf /var/www/frontend/.* 2>/dev/null || true
+          sudo rm -rf /var/www/frontend
+          sudo mkdir -p /var/www/frontend
+          sudo chown deploy-user:deploy-user /var/www/frontend
           
-          # USE THE SSH URL HERE (it uses your ID_RSA key)
-          git clone git@gl.italialifestyle.eu:Abenezer.M/ils-rls-frontend.git /var/www/frontend
+          # Use HTTPS (same as your backend)
+          git clone https://gl.italialifestyle.eu/Abenezer.M/ils-rls-frontend.git /var/www/frontend
         fi
 
         cd /var/www/frontend
@@ -52,6 +50,7 @@ deploy_job:
           pm2 restart ils-frontend || pm2 start npm --name 'ils-frontend' -- start
         else
           echo 'ERROR: clerk-nextjs folder not found!'
+          ls -R /var/www/frontend  # Debug: list files if it fails
           exit 1
         fi
       "
