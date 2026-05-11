@@ -1,26 +1,7 @@
-stages:
-  - build
-  - test
-  - deploy
-
-build_job:
-  stage: build
-  script:
-    - echo "Building application..."
-
-test_job:
-  stage: test
-  script:
-    - echo "Running tests..."
-
 deploy_job:
   stage: deploy
-  # Note: 'image' is ignored by Shell executors, so we can remove it or leave it.
-  
   before_script:
-    # Use apt-get instead of apk because your server is Debian
-    - sudo apt-get update -qy
-    - sudo apt-get install -y openssh-client git
+    # We remove the sudo apt-get lines because the tools are already on your server
     - eval $(ssh-agent -s)
     - echo "$ID_RSA" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
@@ -32,7 +13,6 @@ deploy_job:
     - |
       ssh $SERVER_USER@$SERVER_IP "
         if [ ! -d /var/www/frontend/.git ]; then
-          echo 'Cloning repository...'
           git clone https://gl.italialifestyle.eu/Abenezer.M/ils-rls-frontend.git /var/www/frontend
         fi
 
@@ -41,13 +21,11 @@ deploy_job:
         git checkout Dev
         git pull origin Dev
 
-        # Go into the subfolder
         cd clerk-nextjs
 
         npm install
         npm run build
 
-        # Restarting the app
         pm2 restart ils-frontend || pm2 start npm --name 'ils-frontend' -- start
       "
   only:
