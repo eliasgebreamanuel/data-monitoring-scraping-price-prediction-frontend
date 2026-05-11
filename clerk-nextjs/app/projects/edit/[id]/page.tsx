@@ -3,34 +3,32 @@
 import { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getProject, updateProject } from "@/lib/projectApi";
+import { getProject, updateProject } from "@/app/lib/projectApi";
 
 export default function EditProject({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
-  const { id } = use(params); // Get the ID from the URL
+  const { id } = use(params);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState<any>(null);
 
-  // 1. Fetch existing data when page loads
   useEffect(() => {
     async function loadProject() {
       try {
         const res = await getProject(id);
         if (res.success) {
-          // Convert permit_numbers array back to a comma-separated string for the input
-          const projectData = res.data;
+          const data = res.data;
           setForm({
-            ...projectData,
-            permit_numbers: projectData.permit_numbers?.join(", ") || "",
+            ...data,
+            permit_numbers: data.permit_numbers?.join(", ") || "",
           });
         } else {
-          setError("Could not find project data");
+          setError("Project not found");
         }
       } catch (err) {
-        setError("Failed to load project");
+        setError("Failed to load project details");
       } finally {
         setLoading(false);
       }
@@ -48,23 +46,34 @@ export default function EditProject({ params }: { params: Promise<{ id: string }
     setError("");
 
     try {
-      // Prepare payload (match backend expectations)
       const payload = {
-        ...form,
+        project_name: form.project_name,
+        address: form.address,
+        project_type: form.project_type,
+        scope_of_work: form.scope_of_work,
         hard_costs: Number(form.hard_costs),
         soft_costs: Number(form.soft_costs),
+        contract_type: form.contract_type,
+        currency: form.currency,
+        project_status: form.project_status,
+        start_date: form.start_date,
+        completion_date: form.completion_date,
+        final_occupancy_date: form.final_occupancy_date,
+        milestones_title: form.milestones_title,
+        milestone_description: form.milestone_description,
+        milestone_start_date: form.milestone_start_date,
+        milestone_end_date: form.milestone_end_date,
+        owner_uuid: form.owner_uuid, // Keep the same owner
         permit_numbers: typeof form.permit_numbers === 'string' 
-            ? form.permit_numbers.split(",").map((p: string) => p.trim())
+            ? form.permit_numbers.split(",").map((p: string) => p.trim()).filter(p => p !== "")
             : form.permit_numbers,
       };
 
       const data = await updateProject(id, payload);
-
       if (!data.success) throw new Error(data.error || "Update failed");
 
-      // Redirect back to detail page
       router.push(`/projects/${id}`);
-      router.refresh(); // Refresh server data
+      router.refresh();
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -72,43 +81,58 @@ export default function EditProject({ params }: { params: Promise<{ id: string }
     }
   };
 
-  if (loading) return <div className="p-20 text-center font-medium">Loading project details...</div>;
-  if (!form) return <div className="p-20 text-center text-red-500">Project not found.</div>;
+  if (loading) return <div className="p-20 text-center animate-pulse text-slate-500 font-medium">Loading project data...</div>;
+  if (!form) return <div className="p-20 text-center text-red-500 font-bold">Error: Project not found</div>;
 
   const inputClass = "w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-slate-700 bg-white";
   const labelClass = "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1";
+  const sectionTitle = "text-lg font-bold text-slate-800 border-b border-slate-100 pb-4 mb-6";
 
   return (
-    <div className="max-w-4xl mx-auto p-6 pb-20">
-      <div className="mb-8">
-        <Link href={`/projects/${id}`} className="text-sm text-slate-500 hover:text-blue-600 transition flex items-center gap-1 mb-4">
-          ← Back to Project
-        </Link>
-        <h1 className="text-3xl font-black text-slate-900 tracking-tight">Edit Project</h1>
-        <p className="text-slate-500">Update the details for <span className="font-semibold text-slate-800">{form.project_name}</span></p>
+    <div className="max-w-5xl mx-auto p-6 pb-24">
+      <div className="mb-10 flex justify-between items-end">
+        <div>
+          <Link href={`/projects/${id}`} className="text-sm font-bold text-blue-600 hover:text-blue-800 transition block mb-2">
+            ← Cancel and Return
+          </Link>
+          <h1 className="text-4xl font-black text-slate-900 tracking-tight">Edit Project</h1>
+          <p className="text-slate-500">System ID: {id}</p>
+        </div>
+        <div className="hidden md:block">
+            <span className="text-xs font-bold text-slate-400 uppercase">Last Updated:</span>
+            <p className="text-sm font-medium text-slate-600">{new Date(form.updated_at).toLocaleString()}</p>
+        </div>
       </div>
 
       {error && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-600 rounded-2xl text-sm font-medium">
-          ⚠️ {error}
+        <div className="mb-8 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 rounded-r-xl text-sm font-semibold">
+          Error: {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-8">
-        {/* GENERAL INFO */}
-        <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
-          <h2 className="text-lg font-bold text-slate-800 border-b border-slate-100 pb-4">General Information</h2>
+      <form onSubmit={handleSubmit} className="space-y-10">
+        
+        <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
+          <h2 className={sectionTitle}>1. Project Core Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="md:col-span-2">
               <label className={labelClass}>Project Name</label>
-              <input name="project_name" value={form.project_name} required className={inputClass} onChange={handleChange} />
+              <input name="project_name" value={form.project_name} className={inputClass} onChange={handleChange} required />
             </div>
             <div className="md:col-span-2">
               <label className={labelClass}>Site Address</label>
-              <input name="address" value={form.address} required className={inputClass} onChange={handleChange} />
+              <input name="address" value={form.address} className={inputClass} onChange={handleChange} required />
             </div>
             <div>
-              <label className={labelClass}>Status</label>
+              <label className={labelClass}>Project Type</label>
+              <input name="project_type" value={form.project_type} placeholder="e.g. High Rise" className={inputClass} onChange={handleChange} />
+            </div>
+            <div>
+              <label className={labelClass}>Contract Type</label>
+              <input name="contract_type" value={form.contract_type} placeholder="e.g. Fixed Price" className={inputClass} onChange={handleChange} />
+            </div>
+            <div>
+              <label className={labelClass}>Current Status</label>
               <select name="project_status" value={form.project_status} className={inputClass} onChange={handleChange}>
                 <option value="Pending">Pending</option>
                 <option value="Active">Active</option>
@@ -117,27 +141,23 @@ export default function EditProject({ params }: { params: Promise<{ id: string }
                 <option value="Completed">Completed</option>
               </select>
             </div>
-            <div>
-               <label className={labelClass}>Project Type</label>
-               <input name="project_type" value={form.project_type} className={inputClass} onChange={handleChange} />
-            </div>
             <div className="md:col-span-2">
-              <label className={labelClass}>Scope of Work</label>
-              <textarea name="scope_of_work" rows={3} value={form.scope_of_work} className={inputClass} onChange={handleChange} />
+              <label className={labelClass}>Detailed Scope of Work</label>
+              <textarea name="scope_of_work" rows={4} value={form.scope_of_work} className={inputClass} onChange={handleChange} />
             </div>
           </div>
         </div>
 
-        {/* FINANCIALS */}
-        <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
-          <h2 className="text-lg font-bold text-slate-800 border-b border-slate-100 pb-4">Financials</h2>
+        {/* SECTION 2: FINANCIALS & COMPLIANCE */}
+        <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
+          <h2 className={sectionTitle}>2. Financials & Compliance</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
-              <label className={labelClass}>Currency</label>
+              <label className={labelClass}>Currency Code</label>
               <select name="currency" value={form.currency} className={inputClass} onChange={handleChange}>
                 <option value="USD">USD</option>
-                <option value="EUR">EUR</option>
                 <option value="ETB">ETB</option>
+                <option value="EUR">EUR</option>
               </select>
             </div>
             <div>
@@ -148,18 +168,63 @@ export default function EditProject({ params }: { params: Promise<{ id: string }
               <label className={labelClass}>Soft Costs</label>
               <input name="soft_costs" type="number" value={form.soft_costs} className={inputClass} onChange={handleChange} />
             </div>
+            <div className="md:col-span-3">
+              <label className={labelClass}>Permit Numbers (Separate by commas)</label>
+              <input name="permit_numbers" value={form.permit_numbers} className={inputClass} onChange={handleChange} />
+            </div>
           </div>
         </div>
 
-        {/* SUBMIT */}
-        <div className="flex items-center justify-end gap-4">
-           <Link href={`/projects/${id}`} className="text-slate-500 font-semibold">Cancel</Link>
+        <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
+          <h2 className={sectionTitle}>3. Critical Timeline</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+              <label className={labelClass}>Project Start Date</label>
+              <input name="start_date" type="date" value={form.start_date} className={inputClass} onChange={handleChange} />
+            </div>
+            <div>
+              <label className={labelClass}>Estimated Completion</label>
+              <input name="completion_date" type="date" value={form.completion_date} className={inputClass} onChange={handleChange} />
+            </div>
+            <div>
+              <label className={labelClass}>Final Occupancy Date</label>
+              <input name="final_occupancy_date" type="date" value={form.final_occupancy_date} className={inputClass} onChange={handleChange} />
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-slate-50 p-8 rounded-3xl border border-slate-200 shadow-inner">
+          <h2 className={sectionTitle}>4. Active Milestone Details</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="md:col-span-2">
+              <label className={labelClass}>Milestone Title</label>
+              <input name="milestones_title" value={form.milestones_title} className={inputClass} onChange={handleChange} />
+            </div>
+            <div className="md:col-span-2">
+              <label className={labelClass}>Milestone Description</label>
+              <textarea name="milestone_description" rows={2} value={form.milestone_description} className={inputClass} onChange={handleChange} />
+            </div>
+            <div>
+              <label className={labelClass}>Milestone Start</label>
+              <input name="milestone_start_date" type="date" value={form.milestone_start_date} className={inputClass} onChange={handleChange} />
+            </div>
+            <div>
+              <label className={labelClass}>Milestone End</label>
+              <input name="milestone_end_date" type="date" value={form.milestone_end_date} className={inputClass} onChange={handleChange} />
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-end gap-6 pt-6">
+           <Link href={`/projects/${id}`} className="text-slate-500 font-bold hover:text-slate-800 transition">
+             Discard Changes
+           </Link>
            <button 
              type="submit" 
              disabled={saving}
-             className="px-10 py-4 bg-slate-900 text-white rounded-2xl font-bold shadow-lg hover:bg-slate-800 transition disabled:opacity-50"
+             className="px-12 py-4 bg-blue-600 text-white rounded-2xl font-black shadow-xl shadow-blue-200 hover:bg-blue-700 hover:-translate-y-1 transition-all disabled:opacity-50 disabled:translate-y-0"
            >
-             {saving ? "Saving Changes..." : "Update Project"}
+             {saving ? "Saving Updates..." : "Save Project Changes"}
            </button>
         </div>
       </form>

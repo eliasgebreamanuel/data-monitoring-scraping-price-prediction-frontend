@@ -1,4 +1,4 @@
-import { getProject } from "@/lib/projectApi";
+import { getProject } from "@/app/lib/projectApi";
 import Link from "next/link";
 
 export default async function ProjectDetail({
@@ -21,11 +21,8 @@ export default async function ProjectDetail({
     );
   }
 
-//   const formatCurrency = (num: number) => 
-//     new Intl.NumberFormat('en-US', { style: 'currency', currency: project.currency || 'USD' }).format(num);
 const formatCurrency = (num: number) => {
     try {
-      // Check if project.currency is a valid 3-letter string (like USD)
       const currencyCode = (project.currency && project.currency.length === 3) 
         ? project.currency.toUpperCase() 
         : 'USD';
@@ -35,8 +32,6 @@ const formatCurrency = (num: number) => {
         currency: currencyCode 
       }).format(num);
     } catch (error) {
-      // If the currency code is still invalid (like "I"), 
-      // just show the number with a $ sign as a fallback.
       return `$${num.toLocaleString()}`;
     }
   };
@@ -45,14 +40,12 @@ const formatCurrency = (num: number) => {
 
   return (
     <div className="max-w-6xl mx-auto p-6 space-y-8">
-      {/* --- BREADCRUMBS & NAVIGATION --- */}
       <nav className="flex items-center space-x-2 text-sm text-slate-500">
         <Link href="/projects" className="hover:text-slate-800 transition">Projects</Link>
         <span>/</span>
         <span className="text-slate-800 font-medium">{project.project_name}</span>
       </nav>
 
-      {/* --- HERO SECTION --- */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white border border-slate-200 p-8 rounded-3xl shadow-sm">
         <div>
           <div className="flex items-center gap-3 mb-2">
@@ -71,7 +64,7 @@ const formatCurrency = (num: number) => {
 
 <div className="flex gap-3">
   <Link 
-    href={`/projects/${id}/edit`} 
+    href={`/projects/edit/${id}`} 
     className="px-6 py-2.5 bg-slate-900 text-white rounded-xl font-semibold hover:bg-slate-800 transition"
   >
     Edit Project
@@ -81,10 +74,8 @@ const formatCurrency = (num: number) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
-        {/* --- LEFT COLUMN: DETAILS --- */}
         <div className="lg:col-span-2 space-y-8">
           
-          {/* Overview Card */}
           <section className="bg-white border border-slate-200 rounded-3xl p-8">
             <h2 className="text-xl font-bold text-slate-900 mb-6">Project Overview</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -103,7 +94,6 @@ const formatCurrency = (num: number) => {
             </div>
           </section>
 
-          {/* Milestone Card */}
           <section className="bg-slate-50 border border-slate-200 rounded-3xl p-8">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-xl font-bold text-slate-900">Current Milestone</h2>
@@ -116,10 +106,8 @@ const formatCurrency = (num: number) => {
           </section>
         </div>
 
-        {/* --- RIGHT COLUMN: STATS & DATES --- */}
         <div className="space-y-8">
           
-          {/* Financials Card */}
           <section className="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm">
             <h2 className="text-xl font-bold text-slate-900 mb-6">Financial Summary</h2>
             <div className="space-y-6">
@@ -138,7 +126,6 @@ const formatCurrency = (num: number) => {
             </div>
           </section>
 
-          {/* Timeline Card */}
           <section className="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm">
             <h2 className="text-xl font-bold text-slate-900 mb-6">Key Dates</h2>
             <div className="space-y-4">
@@ -157,7 +144,6 @@ const formatCurrency = (num: number) => {
             </div>
           </section>
 
-          {/* Permits Card */}
           <section className="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm">
             <h2 className="text-xl font-bold text-slate-900 mb-4">Permits</h2>
             <div className="flex flex-wrap gap-2">
