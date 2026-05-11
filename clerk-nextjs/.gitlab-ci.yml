@@ -34,7 +34,7 @@ deploy_job:
           git clone https://gl.italialifestyle.eu/Abenezer.M/ils-rls-frontend.git /var/www/my-app
         fi
 
-        cd /var/www/my-app
+        cd /var/www/frontend
 
         if [ -d .git ]; then
           git checkout Dev || true
