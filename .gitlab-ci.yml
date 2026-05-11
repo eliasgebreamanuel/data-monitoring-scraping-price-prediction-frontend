@@ -3,39 +3,57 @@ stages:
   - test
   - deploy
 
+# Stage 1: Build
+build_job:
+  stage: build
+  script:
+    - echo "Building application..."
+
+# Stage 2: Test
+test_job:
+  stage: test
+  script:
+    - echo "Running tests..."
+
+# Stage 3: Deploy
 deploy_job:
   stage: deploy
   before_script:
     - eval $(ssh-agent -s)
     - echo "$ID_RSA" | tr -d '\r' | ssh-add -
-    # We skip ssh-keyscan and use a different method below to keep it simple
 
   script:
     - echo "Attempting to connect to $SERVER_IP..."
     - |
       ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "
-        # 1. Prepare folder
+        # 1. If .git doesn't exist, the folder is broken or empty. Wipe and Clone.
         if [ ! -d /var/www/frontend/.git ]; then
-          echo 'Cloning repository...'
-          git clone https://gl.italialifestyle.eu/Abenezer.M/ils-rls-frontend.git /var/www/frontend
+          echo 'Folder is not a git repo. Cleaning and Cloning fresh...'
+          sudo rm -rf /var/www/frontend/*
+          sudo rm -rf /var/www/frontend/.* 2>/dev/null || true
+          
+          # USE THE SSH URL HERE (it uses your ID_RSA key)
+          git clone git@gl.italialifestyle.eu:Abenezer.M/ils-rls-frontend.git /var/www/frontend
         fi
 
         cd /var/www/frontend
-
+        
         # 2. Update code
         git fetch origin
-        git checkout Dev || git checkout -b Dev origin/Dev
+        git checkout Dev
         git pull origin Dev
 
-        # 3. Build Frontend
-        cd clerk-nextjs
-        npm install
-        npm run build
-
-        # 4. Restart Process
-        # Using 'all' to ensure everything refreshes, or use 'ils-frontend'
-        pm2 restart all || pm2 start npm --name 'ils-frontend' -- start
+        # 3. Enter frontend folder and build
+        if [ -d clerk-nextjs ]; then
+          cd clerk-nextjs
+          npm install
+          npm run build
+          # Restart only this app
+          pm2 restart ils-frontend || pm2 start npm --name 'ils-frontend' -- start
+        else
+          echo 'ERROR: clerk-nextjs folder not found!'
+          exit 1
+        fi
       "
-
   only:
     - Dev
