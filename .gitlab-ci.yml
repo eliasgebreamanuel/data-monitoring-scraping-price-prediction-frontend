@@ -3,31 +3,18 @@ stages:
   - test
   - deploy
 
-build_job:
-  stage: build
-  script:
-    - echo "Building application..."
-
-test_job:
-  stage: test
-  script:
-    - echo "Running tests..."
-
 deploy_job:
   stage: deploy
-  # Note: Removed 'image: alpine' and 'apk' because your shell runner is Debian.
-  # This makes it identical to your backend logic but compatible with your shell runner.
   before_script:
     - eval $(ssh-agent -s)
     - echo "$ID_RSA" | tr -d '\r' | ssh-add -
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - ssh-keyscan -H $SERVER_IP >> ~/.ssh/known_hosts
-    - chmod 644 ~/.ssh/known_hosts
+    # We skip ssh-keyscan and use a different method below to keep it simple
 
   script:
+    - echo "Attempting to connect to $SERVER_IP..."
     - |
-      ssh $SERVER_USER@$SERVER_IP "
+      ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "
+        # 1. Prepare folder
         if [ ! -d /var/www/frontend/.git ]; then
           echo 'Cloning repository...'
           git clone https://gl.italialifestyle.eu/Abenezer.M/ils-rls-frontend.git /var/www/frontend
@@ -35,18 +22,19 @@ deploy_job:
 
         cd /var/www/frontend
 
-        if [ -d .git ]; then
-          git checkout Dev || true
-          git pull origin Dev
-        fi
+        # 2. Update code
+        git fetch origin
+        git checkout Dev || git checkout -b Dev origin/Dev
+        git pull origin Dev
 
-        # Go to frontend folder
+        # 3. Build Frontend
         cd clerk-nextjs
+        npm install
+        npm run build
 
-        npm install || true
-        # For frontend, we MUST build
-        npm run build || true
-        pm2 restart all || true
+        # 4. Restart Process
+        # Using 'all' to ensure everything refreshes, or use 'ils-frontend'
+        pm2 restart all || pm2 start npm --name 'ils-frontend' -- start
       "
 
   only:
