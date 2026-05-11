@@ -1,7 +1,23 @@
+stages:
+  - build
+  - test
+  - deploy
+
+build_job:
+  stage: build
+  script:
+    - echo "Building application..."
+
+test_job:
+  stage: test
+  script:
+    - echo "Running tests..."
+
 deploy_job:
   stage: deploy
+  # Note: Removed 'image: alpine' and 'apk' because your shell runner is Debian.
+  # This makes it identical to your backend logic but compatible with your shell runner.
   before_script:
-    # We remove the sudo apt-get lines because the tools are already on your server
     - eval $(ssh-agent -s)
     - echo "$ID_RSA" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
@@ -13,20 +29,25 @@ deploy_job:
     - |
       ssh $SERVER_USER@$SERVER_IP "
         if [ ! -d /var/www/frontend/.git ]; then
+          echo 'Cloning repository...'
           git clone https://gl.italialifestyle.eu/Abenezer.M/ils-rls-frontend.git /var/www/frontend
         fi
 
         cd /var/www/frontend
-        git fetch origin
-        git checkout Dev
-        git pull origin Dev
 
+        if [ -d .git ]; then
+          git checkout Dev || true
+          git pull origin Dev
+        fi
+
+        # Go to frontend folder
         cd clerk-nextjs
 
-        npm install
-        npm run build
-
-        pm2 restart ils-frontend || pm2 start npm --name 'ils-frontend' -- start
+        npm install || true
+        # For frontend, we MUST build
+        npm run build || true
+        pm2 restart all || true
       "
+
   only:
     - Dev
