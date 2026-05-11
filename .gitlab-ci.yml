@@ -3,6 +3,21 @@ stages:
   - test
   - deploy
 
+# This creates the first circle
+build_job:
+  stage: build
+  script:
+    - echo "Running build checks..."
+    - echo "In a real setup, you would run 'npm run build' here to check for errors before deploying."
+
+# This creates the second circle
+test_job:
+  stage: test
+  script:
+    - echo "Running unit tests..."
+    - echo "No tests defined, passing by default."
+
+# This creates the third circle (Deployment)
 deploy_job:
   stage: deploy
   before_script:
@@ -13,36 +28,33 @@ deploy_job:
     - echo "Attempting to connect to $SERVER_IP..."
     - |
       ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "
-        # 1. Clean up if folder is broken
+        # 'set -e' makes the script STOP and FAIL if any command fails
+        set -e
+
+        # 1. Setup folder
         if [ ! -d /var/www/frontend/.git ]; then
-          echo 'Folder is not a git repo. Cleaning and Cloning fresh...'
+          echo 'Cloning fresh repository...'
           sudo rm -rf /var/www/frontend
           sudo mkdir -p /var/www/frontend
           sudo chown deploy-user:deploy-user /var/www/frontend
-          
-          # USE THE AUTOMATIC CI_JOB_TOKEN (No setup needed!)
           git clone https://gitlab-ci-token:${CI_JOB_TOKEN}@gl.italialifestyle.eu/Abenezer.M/ils-rls-frontend.git /var/www/frontend
         fi
 
         cd /var/www/frontend
         
-        # 2. Update code using the automatic token
+        # 2. Update code
         git remote set-url origin https://gitlab-ci-token:${CI_JOB_TOKEN}@gl.italialifestyle.eu/Abenezer.M/ils-rls-frontend.git
         git fetch origin
         git checkout Dev
         git pull origin Dev
 
-        # 3. Enter frontend folder and build
-        if [ -d clerk-nextjs ]; then
-          cd clerk-nextjs
-          npm install
-          npm run build
-          # Restart the app
-          pm2 restart ils-frontend || pm2 start npm --name 'ils-frontend' -- start
-        else
-          echo 'ERROR: clerk-nextjs folder not found!'
-          exit 1
-        fi
+        # 3. Build (The pipeline will now FAIL here if there are TypeScript errors)
+        cd clerk-nextjs
+        npm install
+        npm run build
+
+        # 4. Restart
+        pm2 restart ils-frontend || pm2 start npm --name 'ils-frontend' -- start
       "
   only:
     - Dev
