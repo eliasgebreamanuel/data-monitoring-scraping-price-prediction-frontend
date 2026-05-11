@@ -3,16 +3,6 @@ stages:
   - test
   - deploy
 
-build_job:
-  stage: build
-  script:
-    - echo "Building application..."
-
-test_job:
-  stage: test
-  script:
-    - echo "Running tests..."
-
 deploy_job:
   stage: deploy
   before_script:
@@ -23,20 +13,21 @@ deploy_job:
     - echo "Attempting to connect to $SERVER_IP..."
     - |
       ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "
-        # 1. Clean up if it's a broken directory
+        # 1. Clean up if folder is broken
         if [ ! -d /var/www/frontend/.git ]; then
           echo 'Folder is not a git repo. Cleaning and Cloning fresh...'
           sudo rm -rf /var/www/frontend
           sudo mkdir -p /var/www/frontend
           sudo chown deploy-user:deploy-user /var/www/frontend
           
-          # Use HTTPS (same as your backend)
-          git clone https://gl.italialifestyle.eu/Abenezer.M/ils-rls-frontend.git /var/www/frontend
+          # USE THE AUTOMATIC CI_JOB_TOKEN (No setup needed!)
+          git clone https://gitlab-ci-token:${CI_JOB_TOKEN}@gl.italialifestyle.eu/Abenezer.M/ils-rls-frontend.git /var/www/frontend
         fi
 
         cd /var/www/frontend
         
-        # 2. Update code
+        # 2. Update code using the automatic token
+        git remote set-url origin https://gitlab-ci-token:${CI_JOB_TOKEN}@gl.italialifestyle.eu/Abenezer.M/ils-rls-frontend.git
         git fetch origin
         git checkout Dev
         git pull origin Dev
@@ -46,11 +37,10 @@ deploy_job:
           cd clerk-nextjs
           npm install
           npm run build
-          # Restart only this app
+          # Restart the app
           pm2 restart ils-frontend || pm2 start npm --name 'ils-frontend' -- start
         else
           echo 'ERROR: clerk-nextjs folder not found!'
-          ls -R /var/www/frontend  # Debug: list files if it fails
           exit 1
         fi
       "
