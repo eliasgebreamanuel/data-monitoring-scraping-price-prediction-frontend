@@ -7,12 +7,12 @@ export default function ProjectHeader() {
         <h1 className="font-['Inter'] text-[24px] font-bold leading-[125%] tracking-[0.2px] text-[#1E293B]">
           Project Dashboard
         </h1>
-        <p className="font-['Roboto'] text-[12px] leading-[16px] tracking-[0.4px] text-[#8899A8]">
+        <p className="font-['Inter'] text-[12px] leading-[16px] tracking-[0.4px] text-[#8899A8]">
           Single source of truth for project validation and cost analysis
         </p>
       </div>
 
-      <button className="h-[44px] rounded-[8px] bg-[#1E293B] px-6 font-['Roboto'] text-[14px] font-medium text-white transition hover:bg-[#0f172a]">
+      <button className="h-[44px] rounded-[8px] bg-[#1E293B] px-6 font-['Inter'] text-[14px] font-medium text-white transition hover:bg-[#0f172a]">
         Create New Project
       </button>
     </header>

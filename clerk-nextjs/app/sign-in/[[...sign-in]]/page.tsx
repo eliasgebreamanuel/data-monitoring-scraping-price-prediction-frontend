@@ -1,3 +1,4 @@
+/*
 import { SignIn } from '@clerk/nextjs'
 
 export default function SignInPage() {
@@ -41,4 +42,19 @@ export default function SignInPage() {
       </div>
     </div>
   )
+}
+*/
+
+import LeftSide from "@/app/components/sign-in/LeftSide";
+import LoginForm from "@/app/components/sign-in/LoginForm";
+
+export default function SignInPage() {
+  return (
+    // min-h-screen makes it at least as tall as the browser window
+    // We remove px-6 and py-10 so there are no white gaps at the edges
+    <main className="flex min-h-screen w-full flex-col lg:flex-row bg-white">
+      <LeftSide />
+      <LoginForm />
+    </main>
+  );
 }

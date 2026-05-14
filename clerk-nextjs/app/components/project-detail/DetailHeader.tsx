@@ -8,7 +8,7 @@ export default function DetailHeader() {
         <h1 className="font-['Inter'] text-[24px] font-bold leading-[125%] tracking-[0.2px] text-[#1E293B]">
           Project details hub
         </h1>
-        <p className="font-['Roboto'] text-[12px] text-[#8899A8]">
+        <p className="font-['Inter'] text-[12px] text-[#8899A8]">
           Single source of truth for project validation and cost analysis
         </p>
       </div>
