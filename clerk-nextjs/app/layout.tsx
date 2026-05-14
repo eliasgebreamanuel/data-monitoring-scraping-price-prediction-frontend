@@ -30,7 +30,7 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <ClerkProvider afterSignOutUrl="/">
           <UserSync />
-          <header className="mx-auto flex h-20 w-full max-w-6xl items-center justify-between px-6 sm:px-8 lg:px-10">
+          {/* <header className="mx-auto flex h-20 w-full max-w-6xl items-center justify-between px-6 sm:px-8 lg:px-10">
             <Link href="/" className="text-sm font-semibold tracking-[0.28em] text-slate-600 uppercase">
               Clerk Auth
             </Link>
@@ -53,7 +53,7 @@ export default function RootLayout({
                 <UserButton />
               </Show>
             </div>
-          </header>
+          </header> */}
           {children}
         </ClerkProvider>
       </body>
