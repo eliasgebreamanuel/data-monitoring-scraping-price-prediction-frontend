@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { FormEvent, useState } from 'react';
-import { useClerk } from '@clerk/nextjs';
 import { useSignUp } from '@clerk/nextjs/legacy';
+import { useClerk } from '@clerk/nextjs';
 import { Eye, EyeOff } from 'lucide-react';
 
 type FormValues = {
@@ -44,14 +44,26 @@ export default function RightSide() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
   const [error, setError] = useState('');
-
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const onCreateAccount = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!isLoaded || !signUp || !setActive) return;
 
+    if (!isLoaded || !signUp || !setActive) {
+      setError('Authentication is still loading. Please try again in a moment.');
+      return;
+    }
+
+    const firstName = form.firstName.trim();
+    const middleName = form.middleName.trim();
+    const lastName = form.lastName.trim();
+    const email = form.email.trim();
+
+    if (!firstName || !lastName || !email || !form.password || !form.confirmPassword) {
+      setError('All fields are required.');
+      return;
+    }
     if (form.password !== form.confirmPassword) {
       setError('Password and confirm password must match.');
       return;
@@ -62,11 +74,11 @@ export default function RightSide() {
 
     try {
       const result = await signUp.create({
-        firstName: form.firstName.trim(),
-        lastName: form.lastName.trim(),
-        emailAddress: form.email.trim(),
+        firstName,
+        lastName,
+        emailAddress: email,
         password: form.password,
-        unsafeMetadata: { middleName: form.middleName.trim() },
+        unsafeMetadata: { middleName },
       });
 
       if (result.status === 'complete' && result.createdSessionId) {
@@ -86,20 +98,30 @@ export default function RightSide() {
 
   const onVerifyEmail = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!verificationCode.trim() || !isLoaded || !signUp || !setActive) return;
+
+    if (!verificationCode.trim()) {
+      setError('Please enter the verification code.');
+      return;
+    }
+    if (!isLoaded || !signUp || !setActive) {
+      setError('Authentication is still loading. Please try again in a moment.');
+      return;
+    }
 
     setError('');
     setIsSubmitting(true);
+
     try {
       const result = await signUp.attemptEmailAddressVerification({
         code: verificationCode.trim(),
       });
+
       if (result.status === 'complete' && result.createdSessionId) {
         await setActive({ session: result.createdSessionId });
         window.location.href = '/';
         return;
       }
-      setError('Verification is incomplete. Please try again.');
+      setError('Verification incomplete. Please try again.');
     } catch (err: unknown) {
       setError(extractClerkError(err));
     } finally {
@@ -129,7 +151,7 @@ export default function RightSide() {
 
   return (
     <section className="flex min-h-screen flex-1 flex-col items-center justify-center bg-[#FAFDFF] py-12">
-      <div className="w-full max-w-[404px] px-6">
+      <div className="w-full max-w-[404px] px-6 text-[#1E293B]">
         {!isVerifying ? (
           <>
             <h2 className="mb-[32px] font-['Inter'] text-[24px] font-bold leading-[125%] tracking-[0.2px] text-[#1E293B]">
@@ -247,12 +269,12 @@ export default function RightSide() {
                 </p>
               </div>
 
-              <button
-                disabled={isSubmitting}
-                className="mt-[24px] h-[48px] w-full rounded-[8px] bg-[#1E293B] font-['Inter'] text-[16px] font-medium text-white transition hover:opacity-90 disabled:opacity-50"
-              >
-                {isSubmitting ? 'Creating account...' : 'Register'}
-              </button>
+            <button
+              disabled={isSubmitting || !isLoaded}
+              className="mt-4 h-[48px] w-full rounded-[8px] bg-[#1E293B] font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+            >
+              {isSubmitting ? 'Creating account...' : 'Register'}
+            </button>
 
               <div className="mt-[14px] flex items-center gap-3">
                 <div className="h-px flex-1 bg-[#DFE4EA]" />
@@ -297,22 +319,27 @@ export default function RightSide() {
           </>
         ) : (
           <form className="flex flex-col gap-[16px]" onSubmit={onVerifyEmail}>
-            <h2 className="font-['Inter'] text-[24px] font-bold text-[#1E293B]">Verify Email</h2>
-            <p className="text-sm text-[#637381]">Enter the code sent to your email to finish account creation.</p>
+            <h2 className="text-[24px] font-bold">Verify Email</h2>
+            <p className="text-sm text-gray-500">
+              A code was sent to your email. Enter it below.
+            </p>
             <input
               required
-              className="h-[45px] w-full rounded-[6px] border border-[#DFE4EA] px-[20px] outline-none"
               placeholder="Verification code"
+              className="h-[45px] w-full rounded-[6px] border border-[#DFE4EA] px-[20px] outline-none focus:border-[#1E293B]"
               value={verificationCode}
               onChange={(e) => setVerificationCode(e.target.value)}
             />
             {error && <p className="text-sm text-red-600">{error}</p>}
             <button
               disabled={isSubmitting}
-              className="h-[48px] w-full rounded-[8px] bg-[#1E293B] text-white disabled:opacity-50"
+              className="h-[48px] w-full rounded-[8px] bg-[#1E293B] font-medium text-white transition hover:opacity-90 disabled:opacity-50"
             >
               {isSubmitting ? 'Verifying...' : 'Verify and continue'}
             </button>
+            {!isLoaded && (
+              <p className="text-center text-xs text-gray-500">Loading authentication...</p>
+            )}
           </form>
         )}
       </div>
