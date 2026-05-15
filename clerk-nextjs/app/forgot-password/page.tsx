@@ -90,7 +90,7 @@ export default function ForgotPasswordPage() {
         return
       }
 
-      router.push('/')
+      router.push('/sign-in')
     } catch (err: unknown) {
       setError(getClerkError(err))
     } finally {
@@ -212,6 +212,12 @@ export default function ForgotPasswordPage() {
             <p className="mt-6 text-center font-['Inter'] text-[12px] text-[#637381]">
               If this email is registered, you will receive instructions shortly.
             </p>
+
+            <div className="mt-3 text-center">
+              <Link href="/sign-in" className="font-['Inter'] text-[12px] font-medium text-[#2D68F8] hover:underline">
+                Back to sign in
+              </Link>
+            </div>
           </div>
         </div>
       </section>

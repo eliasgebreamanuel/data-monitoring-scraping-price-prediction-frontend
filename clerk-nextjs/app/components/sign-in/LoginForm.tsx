@@ -3,17 +3,46 @@
 import Link from 'next/link'
 import { useState } from "react"
 import { Eye, EyeOff } from "lucide-react"
-import { SignIn, useUser } from '@clerk/nextjs'
+import { useUser, useClerk } from '@clerk/nextjs'
+import { useSignIn } from '@clerk/nextjs/legacy'
 
 function LoginFormContent() {
   const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [rememberMe, setRememberMe] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState('')
+
+  const { isLoaded: isSignInLoaded, signIn } = useSignIn()
+  const { setActive } = useClerk()
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    console.log({ email, password, rememberMe })
+    if (!isSignInLoaded || !signIn || !setActive) {
+      setError('Authentication is still initializing. Try again in a moment.')
+      return
+    }
+
+    setError('')
+    setIsSubmitting(true)
+    ;(async () => {
+      try {
+        const result = await signIn.create({ identifier: email.trim(), password })
+        if (result.status === 'complete' && result.createdSessionId) {
+          await setActive({ session: result.createdSessionId })
+          window.location.href = '/'
+          return
+        }
+
+        setError('Unable to sign in. Additional verification may be required.')
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Sign-in failed'
+        setError(message)
+      } finally {
+        setIsSubmitting(false)
+      }
+    })()
   }
 
   return (
@@ -108,11 +137,13 @@ function LoginFormContent() {
           {/* Submit Button */}
           <button
             type="submit"
-            className="flex items-center justify-center gap-2.5 self-stretch rounded-[8px] border border-[#DFE4EA] bg-[#1E293B] px-[25px] py-3 text-center text-[16px] font-medium leading-[24px] text-white hover:bg-[#334155] transition-colors"
+            disabled={isSubmitting}
+            className="flex items-center justify-center gap-2.5 self-stretch rounded-[8px] border border-[#DFE4EA] bg-[#1E293B] px-[25px] py-3 text-center text-[16px] font-medium leading-[24px] text-white hover:bg-[#334155] transition-colors disabled:opacity-50"
             style={{ fontFamily: 'Inter, sans-serif' }}
           >
-            Log In
+            {isSubmitting ? 'Signing in...' : 'Log In'}
           </button>
+          {error ? <p className="mt-2 text-sm text-red-600">{error}</p> : null}
         </form>
 
         {/* Forgot Password Link */}
@@ -135,21 +166,6 @@ export default function LoginForm() {
     <section className="flex min-h-screen flex-1 flex-col items-center justify-center bg-[linear-gradient(180deg,_#ffffff_0%,_#f8fafc_100%)] py-12">
       <div className="w-full max-w-6xl px-6 lg:grid lg:grid-cols-[1fr]">
         <div className="mx-auto w-full max-w-[404px]">
-          {/* Clerk SignIn widget (kept) - only render when user is not signed in */}
-          {isLoaded && !isSignedIn ? (
-            <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <SignIn
-                routing="path"
-                path="/sign-in"
-                forceRedirectUrl="/"
-                signUpUrl="/sign-up"
-                appearance={{
-                  elements: { card: 'shadow-none border border-slate-200' },
-                }}
-              />
-            </div>
-          ) : null}
-
           {/* Custom styled login form (always available) */}
           <LoginFormContent />
         </div>
