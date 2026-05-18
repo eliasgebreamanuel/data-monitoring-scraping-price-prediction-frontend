@@ -1,27 +1,26 @@
+
+
 'use client';
-import { Download, MoreVertical, Share2 } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronLeft } from 'lucide-react';
 
-export default function DetailHeader() {
+export default function DetailHeader({ id }: { id: string }) {
   return (
-    <div className="flex w-full items-center justify-between mb-8">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-['Inter'] text-[24px] font-bold leading-[125%] tracking-[0.2px] text-[#1E293B]">
-          Project details hub
-        </h1>
-        <p className="font-['Inter'] text-[12px] text-[#8899A8]">
-          Single source of truth for project validation and cost analysis
-        </p>
+    <header className="flex w-full items-center justify-between mb-8">
+      <div className="flex items-center gap-4">
+        <Link href="/projects" className="p-2 hover:bg-white rounded-full border border-transparent hover:border-[#DFE4EA] transition">
+          <ChevronLeft size={24} className="text-[#1E293B]" />
+        </Link>
+        <h1 className="text-[24px] font-bold text-[#1E293B]">Project Details</h1>
       </div>
 
-      <div className="flex items-center gap-4">
-        <button className="flex h-[35px] items-center gap-2 rounded-lg border border-[#DFE4EA] bg-[#F4F4F5] px-[15px] font-['Inter'] text-[14px] font-medium text-[#637381] transition hover:bg-gray-200">
-          <Share2 size={16} />
-          Share Project
-        </button>
-        <button className="flex h-[35px] w-[35px] items-center justify-center rounded-[4px] border border-[#DFE4EA] text-[#637381] hover:bg-gray-100">
-          <MoreVertical size={18} />
-        </button>
+      <div className="flex gap-3">
+         <Link href={`/projects/edit/${id}`}>
+            <button className="h-[44px] rounded-lg border border-[#DFE4EA] bg-white px-6 text-[14px] font-medium text-[#1E293B] hover:bg-gray-50">
+              Edit Project
+            </button>
+         </Link>
       </div>
-    </div>
+    </header>
   );
 }

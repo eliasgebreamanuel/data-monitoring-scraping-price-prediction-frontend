@@ -25,7 +25,6 @@ export default function RootLayout({
       <body className={`${inter.variable} antialiased`}>
         <ClerkProvider afterSignOutUrl="/">
           <UserSync />
-          {}
           {children}
         </ClerkProvider>
       </body>
