@@ -1,7 +1,11 @@
+'use client'
+
 import Link from 'next/link'
-import { Show, UserButton } from '@clerk/nextjs'
+import { Show, UserButton, useClerk } from '@clerk/nextjs'
 
 export default function Home() {
+  const { signOut } = useClerk()
+
   return (
     <div className="relative isolate overflow-hidden px-6 pb-16 pt-10 sm:px-8 lg:px-10">
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,_rgba(148,163,184,0.28),_transparent_35%),radial-gradient(circle_at_top_right,_rgba(15,23,42,0.14),_transparent_32%),linear-gradient(180deg,_#f8fafc_0%,_#eef2ff_45%,_#f8fafc_100%)]" />
@@ -43,6 +47,13 @@ export default function Home() {
                 <UserButton />
                 <span className="text-sm text-emerald-800">Account menu</span>
               </div>
+              <button
+                type="button"
+                onClick={() => signOut({ redirectUrl: '/' })}
+                className="inline-flex w-fit items-center justify-center rounded-full bg-slate-950 px-6 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-slate-800"
+              >
+                Sign out
+              </button>
             </div>
           </Show>
         </section>
