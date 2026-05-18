@@ -1,7 +1,6 @@
-// 'use client'
-
 import LeftSide from "@/app/components/sign-in/LeftSide";
 import RightSide from "@/app/components/sign-in/RightSide";
+
 
 export default function SignUpPage() {
   return (

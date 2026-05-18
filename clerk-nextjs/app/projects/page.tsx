@@ -15,7 +15,6 @@ export default async function ProjectPage() {
   const dbUser = await getUserByClerkId(clerkUser.id);
   const internalUuid = dbUser?.user_uuid;
   const res = await getProjects();
-  console.log("zzzz is ", res)
   const myProjects = res.data.filter((p: any) => p.owner_uuid === internalUuid);
 console.log("My projects are ", myProjects)
   return (
