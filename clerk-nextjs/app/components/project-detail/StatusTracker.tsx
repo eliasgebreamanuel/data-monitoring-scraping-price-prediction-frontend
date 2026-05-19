@@ -17,7 +17,7 @@ export default function StatusTracker({ project }: { project: any }) {
             </span>
           </div>
           <div className="flex items-center gap-6 text-[#637381] text-[11px]">
-            <span className="flex items-center gap-2"><MapPin size={14} /> {project.address}</span>
+            <span className="flex items-center gap-2"><MapPin size={14} /> {project.site_address}</span>
             <span className="flex items-center gap-2"><Calendar size={14} /> Last Updated: {formatDate(project.updated_at)}</span>
           </div>
         </div>

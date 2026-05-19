@@ -111,7 +111,7 @@ export default function ProjectCreatePage() {
   return (
     <div className="flex min-h-screen bg-[#FAFDFF]">
       <Sidebar />
-      <main className="ml-[80px] flex-1 p-10">
+      <main className="ml-[223px] flex-1 p-10">
         <div className="mx-auto max-w-[1264px] bg-white rounded-[12px] border border-[#DFE4EA] p-8 shadow-sm">
           {error && <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm font-bold">{error}</div>}
 

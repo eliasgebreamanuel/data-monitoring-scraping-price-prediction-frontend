@@ -60,7 +60,7 @@ export function MetadataCard({ project }: { project: any }) {
     { k: 'Project Name', v: project.project_name },
     { k: 'Project Id', v: project.project_uuid.split('-')[0].toUpperCase() },
     { k: 'Project Type', v: project.project_type },
-    { k: 'Location', v: project.address },
+    { k: 'Location', v: project.site_address },
     { k: 'Starting Date', v: formatDate(project.start_date) },
     { k: 'Last Update', v: formatDate(project.updated_at) },
   ];
