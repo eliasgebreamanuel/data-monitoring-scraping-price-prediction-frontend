@@ -1,29 +1,22 @@
 const BASE_URL = process.env.NEXT_PUBLIC_PROJECT_API;
 
-// export async function getProjects() {
-//   const res = await fetch(`${BASE_URL}/projects/?limit=20&offset=0`);
-//   return res.json();
-// }
-// lib/projectApi.ts
 
 export async function getProjects() {
   const res = await fetch(`${process.env.NEXT_PUBLIC_PROJECT_API}/projects/`, {
-    cache: 'no-store'
+    cache: 'no-store' // Important for real-time lists
   });
-
-  // If the server returns 500, don't try to parse JSON
+  
   if (!res.ok) {
     const text = await res.text();
-    console.error("Server Error Response:", text);
-    throw new Error(`Server Error: ${res.status} - ${text}`);
+    console.error("Backend Error:", text);
+    throw new Error("Failed to fetch projects");
   }
-
+  
   return res.json();
 }
-// Add this to lib/projectApi.ts
+
 
 export async function getUserByClerkId(clerkId: string) {
-  // Use the API_URL from your .env (http://localhost:8001)
   const res = await fetch(`http://localhost:8001/user/clerk/${clerkId}`, {
     cache: 'no-store'
   });
@@ -66,5 +59,3 @@ export async function updateProject(id: string, data: any) {
 
   return res.json();
 }
-
-

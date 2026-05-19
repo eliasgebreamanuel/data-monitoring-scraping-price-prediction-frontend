@@ -1,42 +1,41 @@
-
 "use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
-import CreateHeader from "@/app/components/project-create/CreateHeader";
+import Sidebar from "@/app/components/SideBar";
+import BIMUpload from "@/app/components/project-create/BIMUpload";
 import FinancialLegal from "@/app/components/project-create/FinancialLegal";
-import UploadSections from "@/app/components/project-create/UploadSections";
 import IdentityForm from "@/app/components/project-edit/IdentityForm";
 import SchedulingForm from "@/app/components/project-edit/SchedulingForm";
-import Sidebar from "@/app/components/SideBar";
-
 
 export default function ProjectCreatePage() {
   const router = useRouter();
   const { user, isLoaded } = useUser();
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const [form, setForm] = useState({
-    project_name: "Lumiere Office Building",
-    address: "Bole Road, Addis Ababa, Ethiopia",
+    project_name: "",
+    country: "Ethiopia",
+    city: "",
+    address: "", 
     project_type: "Commercial",
-    scope_of_work: "Design and construction of a 10-story office building...",
-    hard_costs: 12340,
-    soft_costs: 13340,
-    permit_numbers: "P-101, B-202",
+    scope_of_work: "",
+    hard_costs_min: "1000",
+    hard_costs_max: "5000",
+    soft_costs_min: "500",
+    soft_costs_max: "2000",
     contract_type: "Lump Sum",
-    start_date: "2026-05-08",
-    milestones_title: "Project Completion",
-    milestone_description: "Modern mixed-use commercial building...",
-    milestone_start_date: "2026-05-08",
-    milestone_end_date: "2027-09-08",
-    completion_date: "2027-09-08",
-    final_occupancy_date: "2027-09-08",
+    permit_type: "Building Permits", 
+    permit_id: "",
+    permit_pdf_name: "",
+    bim_file_name: "",
+    milestones_title: "",
+    milestone_description: "",
+    start_date: new Date().toISOString().split('T')[0],
+    end_date: new Date().toISOString().split('T')[0],
     currency: "USD",
-    project_status: "Active",
   });
 
   const updateForm = (updates: Partial<typeof form>) => {
@@ -44,37 +43,50 @@ export default function ProjectCreatePage() {
   };
 
   const handleSubmit = async () => {
-    if (!user) {
-      setError("You must be logged in to create a project.");
-      return;
-    }
-
     setLoading(true);
     setError("");
 
     try {
+      const toNum = (val: any) => {
+          const n = parseFloat(val);
+          return isNaN(n) ? 0 : n;
+      };
+      const today = new Date().toISOString().split('T')[0];
+
+      // Format payload for the backend/DB
       const payload = {
-        project_name: form.project_name,
-        address: form.address,
+        project_name: form.project_name || "New Project",
+        site_address: form.address || "TBD", 
         project_type: form.project_type,
-        scope_of_work: form.scope_of_work,
-        hard_costs: Number(form.hard_costs),
-        soft_costs: Number(form.soft_costs),
-        permit_numbers: form.permit_numbers
-          .split(",")
-          .map((p) => p.trim())
-          .filter((p) => p !== ""),
-        contract_type: form.contract_type,
-        start_date: form.start_date,
-        milestones_title: form.milestones_title,
-        milestone_description: form.milestone_description,
-        milestone_start_date: form.milestone_start_date,
-        milestone_end_date: form.milestone_end_date,
-        completion_date: form.completion_date,
-        final_occupancy_date: form.final_occupancy_date,
-        currency: form.currency,
-        project_status: form.project_status,
-        clerk_user_id: user.id,
+        scope_of_work: form.scope_of_work || "N/A",
+        city: form.city || "Addis Ababa",
+        country: form.country || "Ethiopia",
+        start_date: form.start_date || today, 
+        completion_date: form.end_date || today,
+        final_occupancy_date: form.end_date || null,
+        hard_costs: `[${toNum(form.hard_costs_min)}, ${toNum(form.hard_costs_max)}]`,
+        soft_costs: `[${toNum(form.soft_costs_min)}, ${toNum(form.soft_costs_max)}]`,
+        currency: "U", 
+        project_status: "Active",
+        clerk_user_id: user?.id,
+        "Interior model ID": null, 
+        contract_types: form.contract_type, 
+
+        // Composite array logic
+        permit_numbers: [{
+            permit_type: form.permit_type,
+            id: form.permit_id || "TBD",
+            pdf: form.permit_pdf_name || null
+        }], 
+        bim_model: form.bim_file_name ? [form.bim_file_name] : [],
+        milestones: [{
+            milestone_title: form.milestones_title || "Commencement",
+            milestone_description: form.milestone_description || "Initial Setup",
+            milestone_start_date: form.start_date,
+            milestone_end_date: form.end_date
+        }],
+        pdf: null,
+        "ID": form.permit_id || null
       };
 
       const res = await fetch(`${process.env.NEXT_PUBLIC_PROJECT_API}/projects/`, {
@@ -84,10 +96,7 @@ export default function ProjectCreatePage() {
       });
 
       const result = await res.json();
-
-      if (!result.success) {
-        throw new Error(result.error || "Failed to create project");
-      }
+      if (!res.ok) throw new Error(result.error || result.message || "Failed to save project");
 
       router.push(`/projects/${result.data.project_uuid}`);
     } catch (err: any) {
@@ -97,47 +106,41 @@ export default function ProjectCreatePage() {
     }
   };
 
-  if (!isLoaded) return <div className="p-20 text-center">Loading...</div>;
+  if (!isLoaded) return <div className="p-20 text-center font-bold">Synchronizing...</div>;
 
   return (
     <div className="flex min-h-screen bg-[#FAFDFF]">
       <Sidebar />
-      <main className="ml-[223px] flex-1 p-10 pb-20">
-        <div className="mx-auto max-w-[1153px]">
-          <CreateHeader />
-          
-          {error && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm">
-              {error}
-            </div>
-          )}
+      <main className="ml-[80px] flex-1 p-10">
+        <div className="mx-auto max-w-[1264px] bg-white rounded-[12px] border border-[#DFE4EA] p-8 shadow-sm">
+          {error && <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm font-bold">{error}</div>}
 
-          <div className="bg-white rounded-2xl border border-[#DFE4EA] p-8 shadow-sm space-y-12">
-            <div className="flex gap-[60px] items-start">
-               <div className="flex-1 space-y-10">
-                  <UploadSections />
-                  <IdentityForm form={form} updateForm={updateForm} /> 
-               </div>
-               <FinancialLegal form={form} updateForm={updateForm} />
-            </div>
-            
-            <SchedulingForm form={form} updateForm={updateForm} />
+          <div className="mb-8">
+            <h1 className="text-2xl font-bold text-[#1E293B]">Create Project</h1>
+            <p className="text-xs text-[#8899A8]">Fill in all sections to successfully validate your project.</p>
+          </div>
 
-            <div className="flex justify-center gap-4 pt-8">
-              <button 
-                onClick={handleSubmit}
-                disabled={loading}
-                className="w-[222px] h-[45px] rounded-lg bg-[#1E293B] text-white font-medium hover:bg-slate-800 disabled:opacity-50"
-              >
-                {loading ? "Creating..." : "Save"}
-              </button>
-              <button 
-                onClick={() => router.push('/projects')}
-                className="w-[216px] h-[45px] rounded-lg border border-[#1E293B] bg-white text-[#1E293B] font-medium hover:bg-gray-50"
-              >
-                Cancel
-              </button>
+          <div className="grid grid-cols-2 gap-12">
+            <div className="space-y-10">
+              <BIMUpload form={form} updateForm={updateForm} />
+              <IdentityForm form={form} updateForm={updateForm} />
             </div>
+            <FinancialLegal form={form} updateForm={updateForm} />
+          </div>
+
+          <SchedulingForm form={form} updateForm={updateForm} />
+
+          <div className="flex justify-center gap-4 mt-12 pb-10">
+            <button 
+              onClick={handleSubmit} 
+              disabled={loading} 
+              className="w-[240px] h-[50px] bg-[#1E293B] text-white rounded-lg font-semibold shadow-md transition disabled:opacity-50 active:scale-95"
+            >
+              {loading ? "Creating..." : "Save Project"}
+            </button>
+            <button onClick={() => router.push('/projects')} className="w-[240px] h-[50px] bg-white text-[#1E293B] border border-[#1E293B] rounded-lg font-semibold">
+              Cancel
+            </button>
           </div>
         </div>
       </main>
