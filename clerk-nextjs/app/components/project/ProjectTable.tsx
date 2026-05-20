@@ -24,7 +24,6 @@ export default function ProjectTable({ projects }: { projects: any[] }) {
         <div className="w-[10%] font-['Inter'] text-[14px] font-medium text-[#11181C] text-right">Action</div>
       </div>
 
-      {/* Table Body */}
       <div className="flex flex-col">
         {projects.map((item) => (
           <div key={item.project_uuid} className="flex items-center px-8 py-5 border-b border-[#EEEEEE] hover:bg-slate-50 transition">
@@ -33,7 +32,7 @@ export default function ProjectTable({ projects }: { projects: any[] }) {
                 {item.project_name}
               </span>
               <span className="font-['Inter'] text-[14px] text-[#637381] line-clamp-1">
-                {item.address || 'No description provided'}
+                {item.scope_of_work || 'No description provided'}
               </span>
             </div>
             <div className="w-[15%]">

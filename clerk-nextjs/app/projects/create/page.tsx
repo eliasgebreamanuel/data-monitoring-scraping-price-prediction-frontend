@@ -13,7 +13,10 @@ export default function ProjectCreatePage() {
   const router = useRouter();
   const { user, isLoaded } = useUser();
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [generalError, setGeneralError] = useState("");
+
+  const today = new Date().toISOString().split('T')[0];
 
   const [form, setForm] = useState({
     project_name: "",
@@ -27,66 +30,85 @@ export default function ProjectCreatePage() {
     soft_costs_min: "500",
     soft_costs_max: "2000",
     contract_type: "Lump Sum",
-    permit_type: "Building Permits", 
-    permit_id: "",
-    permit_pdf_name: "",
     bim_file_name: "",
-    milestones_title: "",
-    milestone_description: "",
-    start_date: new Date().toISOString().split('T')[0],
-    end_date: new Date().toISOString().split('T')[0],
+    // Dynamic array for permits
+    permit_numbers: [
+      { permit_type: "Building Permits", id: "", pdf_name: "" }
+    ],
+    // Dynamic array for milestones
+    milestones: [
+      {
+        milestone_title: "",
+        milestone_description: "",
+        milestone_start_date: today,
+        milestone_end_date: today,
+      }
+    ],
+    start_date: today,
+    end_date: today,
     currency: "USD",
   });
 
   const updateForm = (updates: Partial<typeof form>) => {
     setForm(prev => ({ ...prev, ...updates }));
+    setFieldErrors({}); 
+  };
+
+  const validateForm = () => {
+    const errors: Record<string, string> = {};
+    if (form.project_name.length < 10) errors.project_name = "Project name must be at least 10 characters.";
+    if (!form.city) errors.city = "City is required.";
+    if (!form.address) errors.address = "Address is required.";
+    
+    if (parseFloat(form.hard_costs_min) > parseFloat(form.hard_costs_max)) {
+        errors.hard_costs = "Lower bound must be less than upper bound.";
+    }
+
+    // Validate Milestones
+    form.milestones.forEach((m, i) => {
+      if (!m.milestone_title) errors[`milestone_${i}_title`] = "Milestone title is required.";
+    });
+
+    // Validate Permits
+    form.permit_numbers.forEach((p, i) => {
+      if (!p.id) errors[`permit_${i}_id`] = "Permit ID is required.";
+    });
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
   };
 
   const handleSubmit = async () => {
+    if (!validateForm()) return;
     setLoading(true);
-    setError("");
+    setGeneralError("");
 
     try {
-      const toNum = (val: any) => {
-          const n = parseFloat(val);
-          return isNaN(n) ? 0 : n;
-      };
-      const today = new Date().toISOString().split('T')[0];
+      const toNum = (val: any) => isNaN(parseFloat(val)) ? 0 : parseFloat(val);
 
-      // Format payload for the backend/DB
       const payload = {
-        project_name: form.project_name || "New Project",
-        site_address: form.address || "TBD", 
+        project_name: form.project_name,
+        site_address: form.address, 
         project_type: form.project_type,
-        scope_of_work: form.scope_of_work || "N/A",
-        city: form.city || "Addis Ababa",
-        country: form.country || "Ethiopia",
-        start_date: form.start_date || today, 
-        completion_date: form.end_date || today,
-        final_occupancy_date: form.end_date || null,
+        scope_of_work: form.scope_of_work,
+        city: form.city,
+        country: form.country,
+        start_date: form.start_date, 
+        completion_date: form.end_date,
         hard_costs: `[${toNum(form.hard_costs_min)}, ${toNum(form.hard_costs_max)}]`,
         soft_costs: `[${toNum(form.soft_costs_min)}, ${toNum(form.soft_costs_max)}]`,
-        currency: "U", 
+        currency: "USD", 
         project_status: "Active",
         clerk_user_id: user?.id,
-        "Interior model ID": null, 
-        contract_types: form.contract_type, 
-
-        // Composite array logic
-        permit_numbers: [{
-            permit_type: form.permit_type,
-            id: form.permit_id || "TBD",
-            pdf: form.permit_pdf_name || null
-        }], 
+        // Mapping Permit Array for Pydantic Schema
+        permit_numbers: form.permit_numbers.map(p => ({
+            permit_type: p.permit_type,
+            id: p.id,
+            pdf: p.pdf_name || null
+        })), 
         bim_model: form.bim_file_name ? [form.bim_file_name] : [],
-        milestones: [{
-            milestone_title: form.milestones_title || "Commencement",
-            milestone_description: form.milestone_description || "Initial Setup",
-            milestone_start_date: form.start_date,
-            milestone_end_date: form.end_date
-        }],
-        pdf: null,
-        "ID": form.permit_id || null
+        milestones: form.milestones,
+        contract_types: form.contract_type
       };
 
       const res = await fetch(`${process.env.NEXT_PUBLIC_PROJECT_API}/projects/`, {
@@ -96,11 +118,11 @@ export default function ProjectCreatePage() {
       });
 
       const result = await res.json();
-      if (!res.ok) throw new Error(result.error || result.message || "Failed to save project");
+      if (!res.ok) throw new Error(result.message || "Failed to save project");
 
       router.push(`/projects/${result.data.project_uuid}`);
     } catch (err: any) {
-      setError(err.message);
+      setGeneralError(err.message);
     } finally {
       setLoading(false);
     }
@@ -113,8 +135,8 @@ export default function ProjectCreatePage() {
       <Sidebar />
       <main className="ml-[223px] flex-1 p-10">
         <div className="mx-auto max-w-[1264px] bg-white rounded-[12px] border border-[#DFE4EA] p-8 shadow-sm">
-          {error && <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm font-bold">{error}</div>}
-
+          {generalError && <div className="mb-6 p-4 bg-red-50 text-red-600 rounded-lg text-sm font-bold">{generalError}</div>}
+          
           <div className="mb-8">
             <h1 className="text-2xl font-bold text-[#1E293B]">Create Project</h1>
             <p className="text-xs text-[#8899A8]">Fill in all sections to successfully validate your project.</p>
@@ -123,19 +145,15 @@ export default function ProjectCreatePage() {
           <div className="grid grid-cols-2 gap-12">
             <div className="space-y-10">
               <BIMUpload form={form} updateForm={updateForm} />
-              <IdentityForm form={form} updateForm={updateForm} />
+              <IdentityForm form={form} updateForm={updateForm} errors={fieldErrors} />
             </div>
-            <FinancialLegal form={form} updateForm={updateForm} />
+            <FinancialLegal form={form} updateForm={updateForm} errors={fieldErrors} />
           </div>
 
-          <SchedulingForm form={form} updateForm={updateForm} />
+          <SchedulingForm form={form} updateForm={updateForm} errors={fieldErrors} />
 
           <div className="flex justify-center gap-4 mt-12 pb-10">
-            <button 
-              onClick={handleSubmit} 
-              disabled={loading} 
-              className="w-[240px] h-[50px] bg-[#1E293B] text-white rounded-lg font-semibold shadow-md transition disabled:opacity-50 active:scale-95"
-            >
+            <button onClick={handleSubmit} disabled={loading} className="w-[240px] h-[50px] bg-[#1E293B] text-white rounded-lg font-semibold shadow-md active:scale-95 disabled:opacity-50 transition">
               {loading ? "Creating..." : "Save Project"}
             </button>
             <button onClick={() => router.push('/projects')} className="w-[240px] h-[50px] bg-white text-[#1E293B] border border-[#1E293B] rounded-lg font-semibold">
