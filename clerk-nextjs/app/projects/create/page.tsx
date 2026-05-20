@@ -64,12 +64,10 @@ export default function ProjectCreatePage() {
         errors.hard_costs = "Lower bound must be less than upper bound.";
     }
 
-    // Validate Milestones
     form.milestones.forEach((m, i) => {
       if (!m.milestone_title) errors[`milestone_${i}_title`] = "Milestone title is required.";
     });
 
-    // Validate Permits
     form.permit_numbers.forEach((p, i) => {
       if (!p.id) errors[`permit_${i}_id`] = "Permit ID is required.";
     });
@@ -151,15 +149,33 @@ export default function ProjectCreatePage() {
           </div>
 
           <SchedulingForm form={form} updateForm={updateForm} errors={fieldErrors} />
+          <div className="flex flex-col md:flex-row justify-center items-center gap-4 mt-12 pb-10" style={{ fontFamily: "'Outfit', sans-serif" }}>
+  
+  <button 
+    onClick={handleSubmit} 
+    disabled={loading} 
+    className="flex items-center justify-center gap-2 w-[404px] h-[42px] bg-[#0B2D72] text-[#F5F5F5] rounded-[8px] text-[14px] font-medium leading-[18px] transition-all hover:bg-[#09245a] active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+  >
+    {loading ? (
+      <span className="flex items-center gap-2">
+        <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        Creating...
+      </span>
+    ) : (
+      "Save Project"
+    )}
+  </button>
 
-          <div className="flex justify-center gap-4 mt-12 pb-10">
-            <button onClick={handleSubmit} disabled={loading} className="w-[240px] h-[50px] bg-[#1E293B] text-white rounded-lg font-semibold shadow-md active:scale-95 disabled:opacity-50 transition">
-              {loading ? "Creating..." : "Save Project"}
-            </button>
-            <button onClick={() => router.push('/projects')} className="w-[240px] h-[50px] bg-white text-[#1E293B] border border-[#1E293B] rounded-lg font-semibold">
-              Cancel
-            </button>
-          </div>
+  <button 
+    onClick={() => router.push('/projects')} 
+    className="flex items-center justify-center w-[404px] h-[42px] bg-white text-[#0B2D72] border border-[#0B2D72] rounded-[8px] text-[14px] font-medium leading-[18px] transition-all hover:bg-gray-50 active:scale-95"
+  >
+    Cancel
+  </button>
+</div>
         </div>
       </main>
     </div>

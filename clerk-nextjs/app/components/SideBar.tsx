@@ -1,46 +1,101 @@
 'use client';
 import { useState } from 'react';
-import { ClipboardList, ChevronLeft, ChevronRight } from 'lucide-react';
+import { 
+  LayoutGrid, 
+  ChevronRight, 
+  ChevronsUpDown, 
+} from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
+import { useUser } from '@clerk/nextjs';
 
 export default function Sidebar() {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  
+  const { isLoaded, isSignedIn, user } = useUser();
 
   return (
     <aside 
-      className={`fixed left-0 top-0 h-screen bg-[#1E293B] border-r border-[#1E293B] flex flex-col items-center py-6 transition-all duration-300 z-50 ${
+      className={`fixed left-0 top-0 h-screen bg-[#0B2D72] transition-all duration-300 z-50 flex flex-col border-r border-[#0B2D72] shadow-xl ${
         isCollapsed ? 'w-[80px]' : 'w-[223px]'
       }`}
+      style={{ borderRadius: '0 24px 24px 0', fontFamily: "'Outfit', sans-serif" }}
     >
-      <button 
-        onClick={() => setIsCollapsed(!isCollapsed)}
-        className="absolute -right-3 top-10 bg-white border border-[#DFE4EA] rounded-full p-1 text-[#1E293B] hover:bg-gray-100 shadow-md transition-transform active:scale-90"
-      >
-        {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-      </button>
-
-      <div className={`mb-10 text-center transition-all duration-300 ${isCollapsed ? 'scale-90' : 'scale-100'}`}>
-        <h3 className="font-['Inter'] text-[24px] font-bold tracking-[0.2px] text-white">
-          ILS
-        </h3>
+      <div className="flex items-center justify-between px-4 py-6 h-[64px]">
+        {!isCollapsed && (
+          <h3 className="text-[19px] font-bold text-white tracking-tight">
+            ILS
+          </h3>
+        )}
+        <button 
+          onClick={() => setIsCollapsed(!isCollapsed)}
+          className={`text-white hover:bg-white/10 p-1 rounded transition-colors ${isCollapsed ? 'mx-auto' : ''}`}
+        >
+          <ChevronsUpDown size={18} />
+        </button>
       </div>
 
-      <nav className="w-full px-[14px]">
-        <Link 
-          href="/project" 
-          className={`flex h-[40px] w-full items-center rounded-[4px] bg-white text-[#1E293B] transition-all duration-300 overflow-hidden ${
-            isCollapsed ? 'justify-center px-0' : 'gap-[10px] px-[12px]'
+      <div className="flex-1 px-3 overflow-y-auto mt-2">
+        {!isCollapsed && (
+          <div className="px-2 py-2">
+            <span className="text-[12px] font-normal text-[#BABABA] uppercase tracking-wider">
+              Main Actions
+            </span>
+          </div>
+        )}
+
+        <nav className="space-y-2 mt-1">
+          <Link 
+            href="/projects" 
+            className={`flex items-center justify-between h-[40px] rounded-[8px] transition-all duration-200 ${
+              isCollapsed 
+                ? 'justify-center bg-transparent text-white' 
+                : 'bg-[#F2F2F2] px-3 text-black'
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <LayoutGrid size={18} className={isCollapsed ? 'text-white' : 'text-black'} />
+              {!isCollapsed && (
+                <span className="text-[16px] font-normal">Projects</span>
+              )}
+            </div>
+            {!isCollapsed && <ChevronRight size={16} className="text-black" />}
+          </Link>
+        </nav>
+      </div>
+
+      <div className="p-3 mb-4">
+        <div 
+          className={`flex items-center rounded-xl p-2 cursor-pointer hover:bg-white/5 transition-colors ${
+            isCollapsed ? 'justify-center' : 'gap-3'
           }`}
         >
-          <ClipboardList size={18} className="shrink-0" />
+          <div className="h-8 w-8 rounded-lg overflow-hidden shrink-0 bg-white/20 flex items-center justify-center">
+            {isLoaded && user?.imageUrl ? (
+              <Image 
+                src={user.imageUrl} 
+                alt="Profile" 
+                width={32} 
+                height={32} 
+                className="object-cover"
+              />
+            ) : (
+              <div className="h-full w-full bg-blue-400 animate-pulse" />
+            )}
+          </div>
           
-          <span className={`font-['Inter'] text-[13px] font-medium whitespace-nowrap transition-opacity duration-300 ${
-            isCollapsed ? 'opacity-0 w-0' : 'opacity-100'
-          }`}>
-            Projects
-          </span>
-        </Link>
-      </nav>
+          {!isCollapsed && (
+            <>
+              <div className="flex-1 min-w-0">
+                <p className="text-[14px] font-semibold text-white truncate">
+                  {isLoaded && isSignedIn ? user.fullName : 'Loading...'}
+                </p>
+              </div>
+              <ChevronsUpDown size={16} className="text-white shrink-0" />
+            </>
+          )}
+        </div>
+      </div>
     </aside>
   );
 }

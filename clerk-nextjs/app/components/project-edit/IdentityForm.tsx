@@ -5,20 +5,16 @@ import { Country, City } from 'country-state-city';
 import { useEffect, useState } from 'react';
 
 export default function IdentityForm({ form, updateForm, errors }: any) {
-  // Get all countries
   const allCountries = Country.getAllCountries();
 
-  // State to hold cities of the selected country
   const [cities, setCities] = useState<any[]>([]);
 
-  // Find the selected country object
   const selectedCountry = allCountries.find(
     (c) => c.name === form.country
   );
 
   useEffect(() => {
     if (selectedCountry) {
-      // Fetch cities for selected country
       const countryCities = City.getCitiesOfCountry(
         selectedCountry.isoCode
       );
@@ -36,7 +32,7 @@ export default function IdentityForm({ form, updateForm, errors }: any) {
 
     updateForm({
       country: countryName,
-      city: '', // Reset city when country changes
+      city: '',
     });
   };
 
@@ -48,7 +44,6 @@ export default function IdentityForm({ form, updateForm, errors }: any) {
 
       <div className="space-y-4">
 
-        {/* Project Name */}
         <div className="space-y-1.5">
           <label className="text-[14px] font-medium text-[#11181C]">
             Project Name *
@@ -78,7 +73,6 @@ export default function IdentityForm({ form, updateForm, errors }: any) {
           )}
         </div>
 
-        {/* Country */}
         <div className="space-y-1.5">
           <label className="text-[14px] font-medium text-[#11181C]">
             Country *
@@ -119,7 +113,6 @@ export default function IdentityForm({ form, updateForm, errors }: any) {
           )}
         </div>
 
-        {/* City */}
         <div className="space-y-1.5">
           <label className="text-[14px] font-medium text-[#11181C]">
             City *
@@ -167,7 +160,6 @@ export default function IdentityForm({ form, updateForm, errors }: any) {
           )}
         </div>
 
-        {/* Site Address */}
         <div className="space-y-1.5">
           <label className="text-[14px] font-medium text-[#11181C]">
             Site Address *
@@ -193,7 +185,6 @@ export default function IdentityForm({ form, updateForm, errors }: any) {
           )}
         </div>
 
-        {/* Scope of Work */}
         <div className="space-y-1.5 pt-2">
           <label className="text-[14px] font-medium text-[#11181C]">
             Scope Of Work *
