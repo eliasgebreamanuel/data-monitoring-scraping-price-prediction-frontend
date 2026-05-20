@@ -16,7 +16,6 @@ export async function getProjects() {
 }
 
 export async function getUserByClerkId(clerkId: string) {
-  // Fixed hardcoded URL using environment variable
   const res = await fetch(`${USER_BASE_URL}/user/clerk/${clerkId}`, {
     cache: 'no-store'
   });
@@ -35,6 +34,7 @@ export async function getProject(id: string) {
 
   if (!res.ok) {
     const text = await res.text();
+    console.log("Detail response is ", text);
     throw new Error(`Failed to fetch project: ${res.status} ${text}`);
   }
 
@@ -48,7 +48,6 @@ export async function createProject(data: any) {
     body: JSON.stringify(data),
   });
 
-  // Fixed: Now checking res.ok to prevent swallowing errors
   if (!res.ok) {
     const errorText = await res.text();
     console.error("Create Project Error:", errorText);
@@ -65,7 +64,6 @@ export async function updateProject(id: string, data: any) {
     body: JSON.stringify(data),
   });
 
-  // Fixed: Now checking res.ok to prevent swallowing errors
   if (!res.ok) {
     const errorText = await res.text();
     console.error("Update Project Error:", errorText);

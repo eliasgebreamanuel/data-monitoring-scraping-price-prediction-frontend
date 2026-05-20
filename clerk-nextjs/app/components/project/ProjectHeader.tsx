@@ -12,7 +12,7 @@ export default function ProjectHeader() {
       style={{ fontFamily: "'Outfit', sans-serif" }}
     >
       <div className="flex flex-col gap-1">
-        <h1 className="text-[24px] font-bold leading-[125%] tracking-tight text-[#0B2D72]">
+        <h1 className="text-[24px] font-bold leading-[125%] tracking-tight ">
           Project Dashboard
         </h1>
         <p className="text-[14px] leading-[16px] text-[#BABABA]">

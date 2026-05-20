@@ -209,8 +209,8 @@ export default function FinancialLegal({ form, updateForm, errors }: any) {
             }
           >
             <option value="Lump Sum">Lump Sum</option>
-            <option value="Fixed Price">Fixed Price</option>
-            <option value="Cost Plus">Cost Plus</option>
+            <option value="Fixed Price">Cost Plus</option>
+            <option value="Cost Plus">Time and Materials</option>
           </select>
 
           <ChevronDown

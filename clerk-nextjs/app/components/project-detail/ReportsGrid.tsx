@@ -52,7 +52,13 @@ export default function ReportsGrid() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <ReportCard title="Interior Data Pack" />
           <ReportCard title="Pricing report" />
-          <ReportCard title="Consolidation Report" />
+        </div>
+      </div>
+
+      <div className="space-y-5">
+        <h3 className="text-[18px] font-bold text-black">Consolidation Reports</h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <ReportCard title="Interior Data Pack" />
         </div>
       </div>
     </div>

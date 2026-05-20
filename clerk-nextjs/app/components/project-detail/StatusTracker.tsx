@@ -1,4 +1,3 @@
-
 'use client';
 import { MapPin, Calendar } from 'lucide-react';
 
@@ -18,6 +17,8 @@ export default function StatusTracker({ project }: { project: any }) {
           </div>
           <div className="flex items-center gap-6 text-[#637381] text-[11px]">
             <span className="flex items-center gap-2"><MapPin size={14} /> {project.site_address}</span>
+          </div>
+          <div className="flex items-center gap-6 text-[#637381] text-[11px]">
             <span className="flex items-center gap-2"><Calendar size={14} /> Last Updated: {formatDate(project.updated_at)}</span>
           </div>
         </div>
