@@ -1,6 +1,5 @@
 
 import { getProject } from "@/app/lib/projectApi";
-import Link from "next/link";
 import Sidebar from "../../components/SideBar";
 import DetailHeader from "../../components/project-detail/DetailHeader";
 import StatusTracker from "../../components/project-detail/StatusTracker";
@@ -34,7 +33,7 @@ export default async function ProjectDetailPage({
             <MetadataCard project={project} />
           </div>
           
-          <ReportsGrid />
+          <ReportsGrid project={project} />
         </div>
       </main>
     </div>

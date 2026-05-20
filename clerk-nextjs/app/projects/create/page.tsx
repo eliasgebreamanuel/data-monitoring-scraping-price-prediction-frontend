@@ -14,6 +14,8 @@ export default function ProjectCreatePage() {
   const { user, isLoaded } = useUser();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [createdProjectId, setCreatedProjectId] = useState("");
 
   const [form, setForm] = useState({
     project_name: "",
@@ -30,7 +32,9 @@ export default function ProjectCreatePage() {
     permit_type: "Building Permits", 
     permit_id: "",
     permit_pdf_name: "",
+    permit_pdf_file: null as File | null,
     bim_file_name: "",
+    bim_file: null as File | null,
     milestones_title: "",
     milestone_description: "",
     start_date: new Date().toISOString().split('T')[0],
@@ -45,6 +49,7 @@ export default function ProjectCreatePage() {
   const handleSubmit = async () => {
     setLoading(true);
     setError("");
+    setMessage("");
 
     try {
       const toNum = (val: any) => {
@@ -52,6 +57,85 @@ export default function ProjectCreatePage() {
           return isNaN(n) ? 0 : n;
       };
       const today = new Date().toISOString().split('T')[0];
+
+      const uploadPermitPdf = async (): Promise<string | null> => {
+        if (!form.permit_pdf_file) {
+          return null;
+        }
+
+        const permitFormData = new FormData();
+        permitFormData.append('file', form.permit_pdf_file);
+        permitFormData.append('permit_id', form.permit_id || 'TBD');
+        permitFormData.append('permit_type', form.permit_type || 'Building Permits');
+        permitFormData.append('project_name', form.project_name || 'New Project');
+
+        const permitRes = await fetch(`${process.env.NEXT_PUBLIC_PROJECT_API}/projects/permit/upload`, {
+          method: 'POST',
+          body: permitFormData,
+        });
+
+        const permitResult = await permitRes.json();
+        if (!permitRes.ok) {
+          throw new Error(permitResult?.detail || permitResult?.error || 'Failed to upload permit PDF');
+        }
+
+        return permitResult?.data?.url || null;
+      };
+
+      const uploadBimAndDownloadReports = async (projectUuid: string) => {
+        if (!form.bim_file) return;
+
+        const formData = new FormData();
+        formData.append('file', form.bim_file);
+
+        const headers: HeadersInit = {
+          'x-project-uuid': projectUuid,
+        };
+
+        if (form.project_name?.trim()) headers['x-project-name'] = form.project_name.trim();
+
+        const baseUrl = `${process.env.NEXT_PUBLIC_BIM_API}/bim/qa/check-and-generate`;
+        let bimRes = await fetch(baseUrl, {
+          method: 'POST',
+          headers,
+          body: formData,
+        });
+        if (bimRes.status === 405) {
+          bimRes = await fetch(`${baseUrl}/`, {
+            method: 'POST',
+            headers,
+            body: formData,
+          });
+        }
+
+        const rawHeader = bimRes.headers.get('X-Response-JSON');
+        if (rawHeader) {
+          try {
+            const parsed = JSON.parse(rawHeader);
+            setMessage(parsed?.message || 'BIM response metadata received.');
+          } catch {
+            setMessage(rawHeader);
+          }
+        }
+
+        if (!bimRes.ok) {
+          const text = await bimRes.text();
+          throw new Error(text || `BIM upload failed (${bimRes.status}) at ${bimRes.url}.`);
+        }
+
+        // Do not auto-download response. Backend persists report links for project
+        // when project UUID header is provided. The UI will fetch those links
+        // from the ReportsGrid after navigating to project details.
+        return true;
+      };
+
+      if (createdProjectId) {
+        await uploadBimAndDownloadReports(createdProjectId);
+        router.push(`/projects/${createdProjectId}`);
+        return;
+      }
+
+      const permitPdfUrl = await uploadPermitPdf();
 
       // Format payload for the backend/DB
       const payload = {
@@ -66,27 +150,25 @@ export default function ProjectCreatePage() {
         final_occupancy_date: form.end_date || null,
         hard_costs: `[${toNum(form.hard_costs_min)}, ${toNum(form.hard_costs_max)}]`,
         soft_costs: `[${toNum(form.soft_costs_min)}, ${toNum(form.soft_costs_max)}]`,
-        currency: "U", 
+        currency: form.currency || "USD",
         project_status: "Active",
         clerk_user_id: user?.id,
-        "Interior model ID": null, 
-        contract_types: form.contract_type, 
+        interior_model_id: null,
+        contract_types: form.contract_type,
 
         // Composite array logic
         permit_numbers: [{
             permit_type: form.permit_type,
             id: form.permit_id || "TBD",
-            pdf: form.permit_pdf_name || null
+          pdf: permitPdfUrl || null
         }], 
-        bim_model: form.bim_file_name ? [form.bim_file_name] : [],
+        bim_model: [],
         milestones: [{
             milestone_title: form.milestones_title || "Commencement",
             milestone_description: form.milestone_description || "Initial Setup",
             milestone_start_date: form.start_date,
             milestone_end_date: form.end_date
-        }],
-        pdf: null,
-        "ID": form.permit_id || null
+        }]
       };
 
       const res = await fetch(`${process.env.NEXT_PUBLIC_PROJECT_API}/projects/`, {
@@ -98,7 +180,21 @@ export default function ProjectCreatePage() {
       const result = await res.json();
       if (!res.ok) throw new Error(result.error || result.message || "Failed to save project");
 
-      router.push(`/projects/${result.data.project_uuid}`);
+      const projectUuid = result?.data?.project_uuid;
+      if (!projectUuid) throw new Error("Project created but project UUID is missing.");
+      setCreatedProjectId(projectUuid);
+
+      if (form.bim_file) {
+        try {
+          await uploadBimAndDownloadReports(projectUuid);
+        } catch (bimErr: any) {
+          throw new Error(
+            `${bimErr?.message || "BIM upload failed."} Project was created with ID: ${projectUuid}. Click Save Project again to retry BIM upload.`
+          );
+        }
+      }
+
+      router.push(`/projects/${projectUuid}`);
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -114,6 +210,7 @@ export default function ProjectCreatePage() {
       <main className="ml-[223px] flex-1 p-10">
         <div className="mx-auto max-w-[1264px] bg-white rounded-[12px] border border-[#DFE4EA] p-8 shadow-sm">
           {error && <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm font-bold">{error}</div>}
+          {message && <div className="mb-6 p-4 bg-blue-50 border border-blue-200 text-blue-700 rounded-lg text-sm font-bold">{message}</div>}
 
           <div className="mb-8">
             <h1 className="text-2xl font-bold text-[#1E293B]">Create Project</h1>
