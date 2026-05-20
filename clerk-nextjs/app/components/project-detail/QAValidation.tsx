@@ -1,4 +1,3 @@
-
 'use client';
 import { useEffect, useState } from 'react';
 import { CheckCircle2, XCircle, AlertCircle, List, RefreshCw } from 'lucide-react';
@@ -161,13 +160,24 @@ export function QAValidation({ project }: { project: any }) {
       </div>
 
       <div className="grid grid-cols-4 gap-4">
-        {stats.map(s => (
-          <div key={s.label} className="flex flex-col items-center gap-3">
-            <div className={`w-[52px] h-[52px] rounded-2xl ${s.bg} flex items-center justify-center ${s.color}`}>
+        {stats.map((s) => (
+          <div
+            key={s.label}
+            className="flex flex-col items-center gap-3"
+          >
+            <div
+              className={`w-[52px] h-[52px] rounded-2xl ${s.bg} flex items-center justify-center ${s.color}`}
+            >
               {s.icon}
             </div>
-            <p className="text-[14px] text-[#637381] font-medium">{s.label}</p>
-            <p className="text-[18px] font-extrabold text-[#1E293B]">{s.val}</p>
+
+            <p className="text-[14px] text-[#637381] font-medium">
+              {s.label}
+            </p>
+
+            <p className="text-[18px] font-extrabold text-[#1E293B]">
+              {s.val}
+            </p>
           </div>
         ))}
       </div>
@@ -182,17 +192,47 @@ export function QAValidation({ project }: { project: any }) {
   );
 }
 
-export function MetadataCard({ project }: { project: any }) {
-  const formatDate = (dateStr: string) => 
-    dateStr ? new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A';
+export function MetadataCard({
+  project,
+}: {
+  project: any;
+}) {
+  const formatDate = (dateStr: string) =>
+    dateStr
+      ? new Date(dateStr).toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        })
+      : 'N/A';
 
   const data = [
-    { k: 'Project Name', v: project.project_name },
-    { k: 'Project Id', v: project.project_uuid.split('-')[0].toUpperCase() },
-    { k: 'Project Type', v: project.project_type },
-    { k: 'Location', v: project.site_address },
-    { k: 'Starting Date', v: formatDate(project.start_date) },
-    { k: 'Last Update', v: formatDate(project.updated_at) },
+    {
+      k: 'Project Name',
+      v: project.project_name,
+    },
+    {
+      k: 'Project Id',
+      v: project.project_uuid
+        ?.split('-')[0]
+        ?.toUpperCase(),
+    },
+    {
+      k: 'Project Type',
+      v: project.project_type,
+    },
+    {
+      k: 'Location',
+      v: project.site_address,
+    },
+    {
+      k: 'Starting Date',
+      v: formatDate(project.start_date),
+    },
+    {
+      k: 'Last Update',
+      v: formatDate(project.updated_at),
+    },
   ];
 
   return (
@@ -206,11 +246,20 @@ export function MetadataCard({ project }: { project: any }) {
           Edit
         </Link>
       </div>
+
       <div className="space-y-4">
-        {data.map(item => (
-          <div key={item.k} className="flex border-b border-[#ECECEC] pb-2 last:border-0">
-            <span className="w-1/3 text-[#1E293B]/70 font-medium text-[14px]">{item.k}</span>
-            <span className="w-2/3 text-[#1E293B] font-medium text-[14px] truncate">{item.v}</span>
+        {data.map((item) => (
+          <div
+            key={item.k}
+            className="flex border-b border-[#ECECEC] pb-2 last:border-0"
+          >
+            <span className="w-1/3 text-[#1E293B]/70 font-medium text-[14px]">
+              {item.k}
+            </span>
+
+            <span className="w-2/3 text-[#1E293B] font-medium text-[14px] truncate">
+              {item.v}
+            </span>
           </div>
         ))}
       </div>

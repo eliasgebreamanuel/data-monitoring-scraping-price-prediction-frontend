@@ -16,7 +16,6 @@ export default async function ProjectPage() {
   const internalUuid = dbUser?.user_uuid;
   const res = await getProjects();
   const myProjects = res.data.filter((p: any) => p.owner_uuid === internalUuid);
-console.log("My projects are ", myProjects)
   return (
     <div className="flex min-h-screen bg-[#FAFDFF]">
       <Sidebar />

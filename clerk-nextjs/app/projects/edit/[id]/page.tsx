@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState, use } from "react";
@@ -26,27 +25,31 @@ export default function ProjectEditPage({ params }: { params: Promise<{ id: stri
         if (res.success) {
           const d = res.data;
 
-          // HELPER: Split "[10, 50]" into ["10", "50"] for the inputs
           const splitRange = (val: string) => val?.replace(/[\[\]]/g, '').split(',') || ["0", "0"];
           const hCosts = splitRange(d.hard_costs);
           const sCosts = splitRange(d.soft_costs);
 
+          const milestonesArray = Array.isArray(d.milestones) ? d.milestones : [];
+
           setForm({
             ...d,
-            // UI Specific State for range inputs
             hard_costs_min: hCosts[0]?.trim(),
             hard_costs_max: hCosts[1]?.trim(),
             soft_costs_min: sCosts[0]?.trim(),
             soft_costs_max: sCosts[1]?.trim(),
-            // Extract values for structured array components
             permit_type: d.permit_numbers?.[0]?.permit_type || "Building Permits",
             permit_id: d.permit_numbers?.[0]?.id || "",
             permit_pdf_name: d.permit_numbers?.[0]?.pdf || "",
-            milestones_title: d.milestones?.[0]?.milestone_title || "",
-            milestone_description: d.milestones?.[0]?.milestone_description || "",
+            milestones: milestonesArray,
           });
-        } else { setError("Project not found"); }
-      } catch (err) { setError("Load failed"); } finally { setLoading(false); }
+        } else {
+          setError("Project not found");
+        }
+      } catch (err) {
+        setError("Load failed");
+      } finally {
+        setLoading(false);
+      }
     }
     loadProject();
   }, [id]);
@@ -64,23 +67,18 @@ export default function ProjectEditPage({ params }: { params: Promise<{ id: stri
         country: form.country,
         start_date: form.start_date,
         completion_date: form.completion_date || form.end_date,
-        
-        // Formatted for numrange
+
         hard_costs: `[${form.hard_costs_min}, ${form.hard_costs_max}]`,
         soft_costs: `[${form.soft_costs_min}, ${form.soft_costs_max}]`,
-        
+
         permit_numbers: [{
-            permit_type: form.permit_type,
-            id: form.permit_id,
-            pdf: form.permit_pdf_name || null
+          permit_type: form.permit_type,
+          id: form.permit_id,
+          pdf: form.permit_pdf_name || null
         }],
-        
-        milestones: [{
-            milestone_title: form.milestones_title,
-            milestone_description: form.milestone_description,
-            milestone_start_date: form.start_date,
-            milestone_end_date: form.end_date || form.completion_date
-        }],
+
+        // ✅ Send the full milestones array (no longer using single fields)
+        milestones: form.milestones,
 
         interior_model_id: form.interior_model_id || null,
         contract_types: form.contract_type || form.contract_types
@@ -110,16 +108,16 @@ export default function ProjectEditPage({ params }: { params: Promise<{ id: stri
       <main className="ml-[223px] flex-1 p-10">
         <div className="mx-auto max-w-[1153px]">
           <EditHeader onSave={handleSave} onCancel={() => router.push(`/projects/${id}`)} saving={saving} />
-          
+
           <div className="bg-white rounded-2xl border border-[#DFE4EA] p-8 shadow-sm mt-8">
-             {error && <div className="mb-4 p-3 bg-red-50 text-red-600 rounded-lg text-sm font-bold">{error}</div>}
-             
-             <div className="flex gap-[60px] items-start">
-                <IdentityForm form={form} updateForm={updateForm} />
-                <FilesAndIDs form={form} updateForm={updateForm} />
-             </div>
-             
-             <SchedulingForm form={form} updateForm={updateForm} />
+            {error && <div className="mb-4 p-3 bg-red-50 text-red-600 rounded-lg text-sm font-bold">{error}</div>}
+
+            <div className="flex gap-[60px] items-start">
+              <IdentityForm form={form} updateForm={updateForm} />
+              <FilesAndIDs form={form} updateForm={updateForm} />
+            </div>
+
+            <SchedulingForm form={form} updateForm={updateForm} />
           </div>
         </div>
       </main>
