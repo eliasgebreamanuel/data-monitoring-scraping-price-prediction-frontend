@@ -4,7 +4,6 @@ import { CloudUpload } from 'lucide-react';
 export default function UploadSections() {
   return (
     <div className="space-y-8">
-      {/* Section A: BIM Upload */}
       <div className="space-y-2">
         <p className="text-[13px] font-medium text-[#11181C]">Section A BIM Upload <span className="text-red-500">*</span></p>
         <div className="w-full h-[105px] border-2 border-dashed border-[#DBDBDB] rounded-xl flex flex-col items-center justify-center bg-white hover:bg-gray-50 transition cursor-pointer">
@@ -18,7 +17,6 @@ export default function UploadSections() {
         </div>
       </div>
 
-      {/* Section B: Coohom */}
       <div className="space-y-2">
         <p className="text-[13px] font-medium text-[#11181C]">Section B Coohom <span className="text-red-500">*</span></p>
         <input 
