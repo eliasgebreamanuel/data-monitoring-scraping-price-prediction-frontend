@@ -2,7 +2,7 @@ import React from 'react';
 
 const LeftSide = () => {
   return (
-    <section className="relative hidden min-h-screen w-[708px] flex-col items-center justify-center bg-[#1E293B] lg:flex shrink-0 overflow-hidden">
+    <section className="relative hidden min-h-screen w-[708px] flex-col items-center justify-center bg-[#0b2d72] lg:flex shrink-0 overflow-hidden">
       {/* Logo */}
       <div className="absolute left-[48px] top-[33px] z-20">
         <h3 className="font-['Inter'] text-[24px] font-bold tracking-[0.2px] text-white">

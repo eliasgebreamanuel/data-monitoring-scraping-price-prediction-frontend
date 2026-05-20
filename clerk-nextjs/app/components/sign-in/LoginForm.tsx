@@ -138,7 +138,7 @@ function LoginFormContent() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex items-center justify-center gap-2.5 self-stretch rounded-[8px] border border-[#DFE4EA] bg-[#1E293B] px-[25px] py-3 text-center text-[16px] font-medium leading-[24px] text-white hover:bg-[#334155] transition-colors disabled:opacity-50"
+            className="flex items-center justify-center gap-2.5 self-stretch rounded-[8px] border border-[#DFE4EA] bg-[#0b2d72] px-[25px] py-3 text-center text-[16px] font-medium leading-[24px] text-white hover:bg-[#334155] transition-colors disabled:opacity-50"
             style={{ fontFamily: 'Inter, sans-serif' }}
           >
             {isSubmitting ? 'Signing in...' : 'Log In'}
