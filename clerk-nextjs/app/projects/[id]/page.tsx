@@ -42,7 +42,7 @@ export default async function ProjectDetailPage({
             <MetadataCard project={project} />
           </div>
           
-          <ReportsGrid />
+          <ReportsGrid project={project} />
         </div>
       </main>
     </div>

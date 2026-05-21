@@ -4,40 +4,46 @@ import { useState } from 'react';
 
 export default function FinancialLegal({ form, updateForm, errors }: any) {
   const [activePermitIndex, setActivePermitIndex] = useState(0);
+  const permitNumbers = Array.isArray(form?.permit_numbers) ? form.permit_numbers : [];
+  const hardCostsMinValue = form?.hard_costs_min ?? '';
+  const hardCostsMaxValue = form?.hard_costs_max ?? '';
+  const softCostsMinValue = form?.soft_costs_min ?? '';
+  const softCostsMaxValue = form?.soft_costs_max ?? '';
+  const contractTypeValue = form?.contract_type ?? 'Lump Sum';
 
-  const hMin = parseFloat(form.hard_costs_min) || 0;
-  const hMax = parseFloat(form.hard_costs_max) || 0;
-  const sMin = parseFloat(form.soft_costs_min) || 0;
-  const sMax = parseFloat(form.soft_costs_max) || 0;
+  const hMin = parseFloat(hardCostsMinValue) || 0;
+  const hMax = parseFloat(hardCostsMaxValue) || 0;
+  const sMin = parseFloat(softCostsMinValue) || 0;
+  const sMax = parseFloat(softCostsMaxValue) || 0;
 
   // Range validations
   const hardCostRangeError =
-    form.hard_costs_min &&
-    form.hard_costs_max &&
+    hardCostsMinValue &&
+    hardCostsMaxValue &&
     hMax < hMin;
 
   const softCostRangeError =
-    form.soft_costs_min &&
-    form.soft_costs_max &&
+    softCostsMinValue &&
+    softCostsMaxValue &&
     sMax < sMin;
 
   const total = (hMin + hMax + sMin + sMax) / 2;
 
   const addPermit = () => {
     const newPermit = { permit_type: "Building Permits", id: "", pdf_name: "" };
-    updateForm({ permit_numbers: [...form.permit_numbers, newPermit] });
-    setActivePermitIndex(form.permit_numbers.length);
+    updateForm({ permit_numbers: [...permitNumbers, newPermit] });
+    setActivePermitIndex(permitNumbers.length);
   };
 
   const removePermit = (index: number) => {
-    if (form.permit_numbers.length === 1) return;
-    const filtered = form.permit_numbers.filter((_: any, i: number) => i !== index);
+    if (permitNumbers.length === 1) return;
+    const filtered = permitNumbers.filter((_: any, i: number) => i !== index);
     updateForm({ permit_numbers: filtered });
     setActivePermitIndex(0);
   };
 
   const updatePermit = (index: number, updates: any) => {
-    const updated = form.permit_numbers.map((p: any, i: number) =>
+    const updated = permitNumbers.map((p: any, i: number) =>
       i === index ? { ...p, ...updates } : p
     );
     updateForm({ permit_numbers: updated });
@@ -65,7 +71,7 @@ export default function FinancialLegal({ form, updateForm, errors }: any) {
                   ? 'border-red-500'
                   : 'border-[#DFE4EA]'
               } rounded-lg px-3 text-[14px]`}
-              value={form.hard_costs_min}
+              value={hardCostsMinValue}
               onChange={(e) =>
                 updateForm({ hard_costs_min: e.target.value })
               }
@@ -80,7 +86,7 @@ export default function FinancialLegal({ form, updateForm, errors }: any) {
                   ? 'border-red-500'
                   : 'border-[#DFE4EA]'
               } rounded-lg px-3 text-[14px]`}
-              value={form.hard_costs_max}
+              value={hardCostsMaxValue}
               onChange={(e) =>
                 updateForm({ hard_costs_max: e.target.value })
               }
@@ -114,7 +120,7 @@ export default function FinancialLegal({ form, updateForm, errors }: any) {
                   ? 'border-red-500'
                   : 'border-[#DFE4EA]'
               } rounded-lg px-3 text-[14px]`}
-              value={form.soft_costs_min}
+              value={softCostsMinValue}
               onChange={(e) =>
                 updateForm({ soft_costs_min: e.target.value })
               }
@@ -129,7 +135,7 @@ export default function FinancialLegal({ form, updateForm, errors }: any) {
                   ? 'border-red-500'
                   : 'border-[#DFE4EA]'
               } rounded-lg px-3 text-[14px]`}
-              value={form.soft_costs_max}
+              value={softCostsMaxValue}
               onChange={(e) =>
                 updateForm({ soft_costs_max: e.target.value })
               }
@@ -203,7 +209,7 @@ export default function FinancialLegal({ form, updateForm, errors }: any) {
         <div className="relative">
           <select
             className="w-full h-[45px] border border-[#DFE4EA] rounded-lg px-4 text-[14px] appearance-none bg-white"
-            value={form.contract_type}
+            value={contractTypeValue}
             onChange={(e) =>
               updateForm({ contract_type: e.target.value })
             }
@@ -225,7 +231,7 @@ export default function FinancialLegal({ form, updateForm, errors }: any) {
           Permit Numbers *
         </label>
 
-        {form.permit_numbers.map((permit: any, index: number) => (
+        {permitNumbers.map((permit: any, index: number) => (
           <div
             key={index}
             className={`border ${
@@ -266,7 +272,7 @@ export default function FinancialLegal({ form, updateForm, errors }: any) {
               </div>
 
               <div className="flex items-center gap-2">
-                {form.permit_numbers.length > 1 && (
+                {permitNumbers.length > 1 && (
                   <Trash2
                     size={16}
                     className="text-red-400 hover:text-red-600 mr-2"
@@ -295,7 +301,7 @@ export default function FinancialLegal({ form, updateForm, errors }: any) {
                   <div className="relative">
                     <select
                       className="w-full h-[40px] border border-[#DFE4EA] rounded-lg px-3 text-[13px] appearance-none bg-white"
-                      value={permit.permit_type}
+                      value={permit?.permit_type ?? 'Building Permits'}
                       onChange={(e) =>
                         updatePermit(index, {
                           permit_type: e.target.value,
@@ -334,7 +340,7 @@ export default function FinancialLegal({ form, updateForm, errors }: any) {
                         : 'border-[#DFE4EA]'
                     } rounded-lg px-3 text-[13px]`}
                     placeholder="e.g. BP-001"
-                    value={permit.id}
+                    value={permit?.id ?? ''}
                     onChange={(e) =>
                       updatePermit(index, { id: e.target.value })
                     }

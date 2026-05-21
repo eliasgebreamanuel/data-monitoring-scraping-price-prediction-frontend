@@ -8,7 +8,7 @@ export default function BIMUpload({ form, updateForm }: any) {
 
   const handleSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) updateForm({ bim_file_name: file.name });
+    if (file) updateForm({ bim_file_name: file.name, bim_file: file });
   };
 
   return (

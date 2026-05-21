@@ -40,7 +40,6 @@ export default function ProjectCreatePage() {
       {
         milestone_title: "",
         milestone_description: "",
-        milestone_start_date: today,
         milestone_end_date: today,
       }
     ],

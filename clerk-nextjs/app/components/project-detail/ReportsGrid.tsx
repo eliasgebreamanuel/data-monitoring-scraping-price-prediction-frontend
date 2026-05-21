@@ -1,64 +1,394 @@
 'use client';
-import { Download, RefreshCcw } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Download, FileText, RefreshCw } from 'lucide-react';
 
-const PDFFileIcon = () => (
-  <div className="relative w-[18px] h-[22px]">
-    <svg viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-      <path d="M0 2C0 0.895431 0.895431 0 2 0H10L16 6V18C16 19.1046 15.1046 20 14 20H2C0.895431 20 0 19.1046 0 18V2Z" fill="#0B2D72"/>
-      <path d="M10 0V4C10 5.10457 10.8954 6 12 6H16L10 0Z" fill="white" fillOpacity="0.3"/>
-      <text x="3" y="16" fill="white" fontSize="5" fontWeight="bold" fontFamily="sans-serif">PDF</text>
-    </svg>
-  </div>
-);
+type ProjectLike = {
+  project_uuid?: string;
+  bim_model?: string | string[];
+};
 
-const ReportCard = ({ title, size = "43.2 MB" }: { title: string, size?: string }) => (
-  <div className="flex items-center justify-between border border-[#F2F2F2] px-4 h-[69px] rounded-[8px] bg-white">
-    <div className="flex items-center gap-3">
-      <div className="w-[44.2px] h-[44.2px] bg-[#F4F4F5] rounded-[14.7px] flex items-center justify-center">
-        <PDFFileIcon />
+type ReportLike = {
+  report_url?: string;
+  file_url?: string;
+  url?: string;
+  report_type?: string;
+  type?: string;
+  name?: string;
+  title?: string;
+  project_id?: string;
+  project_uuid?: string;
+};
+
+const ReportCard = ({
+  title,
+  onDownload,
+  disabled,
+  isLoading,
+  secondaryLabel,
+  onSecondaryAction,
+  secondaryDisabled,
+  secondaryLoading,
+  secondaryIconOnly,
+}: {
+  title: string;
+  onDownload?: () => void;
+  disabled?: boolean;
+  isLoading?: boolean;
+  secondaryLabel?: string;
+  onSecondaryAction?: () => void;
+  secondaryDisabled?: boolean;
+  secondaryLoading?: boolean;
+  secondaryIconOnly?: boolean;
+}) => (
+  <div className="flex items-center justify-between border border-[#DFE4EA] p-4 rounded-lg bg-white hover:shadow-md transition">
+    <div className="flex items-center gap-4">
+      <div className="w-[44px] h-[44px] bg-[#F4F4F5] rounded-xl flex items-center justify-center text-[#1E293B]">
+        <FileText size={20} />
       </div>
-      
-      <div className="flex flex-col">
-        <p className="text-[14px] font-medium text-black leading-tight">{title}</p>
-        <p className="text-[12px] font-normal text-[#8F8F8F]">PDF file . {size}</p>
+      <div>
+        <p className="text-[14px] font-medium text-[#1E293B]">{title}</p>
+        <p className="text-[12px] text-[#8899A8]">
+          {disabled && !isLoading ? 'PDF file' : 'PDF file'}
+        </p>
       </div>
     </div>
-
     <div className="flex items-center gap-2">
-      <button className="w-[30px] h-[30px] flex items-center justify-center bg-[#F4F4F5] rounded-[6px] text-[#0B2D72] hover:bg-gray-200 transition">
-        <Download size={14} strokeWidth={2.5} />
-      </button>
-      <button className="w-[30px] h-[30px] flex items-center justify-center bg-[#F4F4F5] rounded-[6px] text-[#0B2D72] hover:bg-gray-200 transition">
-        <RefreshCcw size={14} strokeWidth={2.5} />
+      {secondaryLabel && onSecondaryAction ? (
+        <button
+          onClick={onSecondaryAction}
+          disabled={secondaryDisabled}
+          className={`border border-[#C5CED8] text-[#1E293B] rounded-lg bg-white hover:bg-[#F8FAFC] transition disabled:opacity-40 disabled:cursor-not-allowed ${secondaryIconOnly ? 'p-2' : 'px-3 py-2 text-[13px] font-medium'}`}
+        >
+          {secondaryIconOnly ? (
+            <RefreshCw size={16} className={secondaryLoading ? 'animate-spin' : ''} />
+          ) : secondaryLoading ? (
+            'Refreshing...'
+          ) : (
+            secondaryLabel
+          )}
+        </button>
+      ) : null}
+      <button
+        onClick={onDownload}
+        disabled={disabled}
+        className="p-2 border border-[#C5CED8] text-[#1E293B] rounded-lg bg-[#F8FAFC] hover:bg-[#EEF2F7] transition disabled:opacity-40 disabled:cursor-not-allowed"
+      >
+        <Download size={16} />
       </button>
     </div>
   </div>
 );
 
-export default function ReportsGrid() {
+export default function ReportsGrid({ project }: { project: ProjectLike }) {
+  const [reports, setReports] = useState<ReportLike[]>([]);
+  const [designId, setDesignId] = useState('');
+  const [localReports, setLocalReports] = useState<Record<string, boolean>>({
+    qa: false,
+    qto: false,
+    boq: false,
+  });
+  const [isLoading, setIsLoading] = useState(true);
+  const [interiorLoading, setInteriorLoading] = useState(false);
+
+  const projectUuid = project?.project_uuid || '';
+
+  const loadReports = useCallback(async () => {
+    setIsLoading(true);
+    if (!projectUuid) {
+      setIsLoading(false);
+      return;
+    }
+    try {
+      // Check localStorage for uploaded reports
+      const storedReports = localStorage.getItem(`bim_reports_${projectUuid}`);
+      if (storedReports) {
+        const parsed = JSON.parse(storedReports);
+        setLocalReports(parsed);
+      }
+
+      // Fetch reports from BIM API
+      const res = await fetch(`${process.env.NEXT_PUBLIC_BIM_API}/bim/reports`, {
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        setIsLoading(false);
+        return;
+      }
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : data?.data;
+      if (!Array.isArray(list)) {
+        setIsLoading(false);
+        return;
+      }
+      // Filter reports for this project and pick the latest
+      const filtered = list
+        .filter((r: any) => (r.project_id || r.project_uuid) === projectUuid)
+        .sort((a: any, b: any) => {
+          const ta = new Date(a.created_at || a.updated_at || 0).getTime();
+          const tb = new Date(b.created_at || b.updated_at || 0).getTime();
+          return tb - ta;
+        });
+      setReports(filtered);
+    } catch (error) {
+      console.error('Error loading reports:', error);
+      setReports([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [projectUuid]);
+
+  useEffect(() => {
+    loadReports();
+  }, [loadReports]);
+
+  const bimModelUrl = Array.isArray(project?.bim_model)
+    ? project.bim_model[0]
+    : project?.bim_model;
+
+  const findReportUrl = (keyword: string) => {
+    // Use the latest report row for direct stored QA/QTO/BOQ URLs
+    if (!reports || reports.length === 0) return '';
+    const latest = reports[0] as any;
+    const key = keyword.toLowerCase();
+    if (key === 'qa' && Array.isArray(latest.qa) && latest.qa.length > 0) return latest.qa[0];
+    if (key === 'qto' && Array.isArray(latest.qto) && latest.qto.length > 0) return latest.qto[0];
+    if (key === 'boq' && Array.isArray(latest.boq) && latest.boq.length > 0) return latest.boq[0];
+
+    // Fallback: search generic url fields
+    const lower = keyword.toLowerCase();
+    const match = reports.find((r) => {
+      const type = (r.report_type || r.type || '').toLowerCase();
+      const name = (r.name || r.title || '').toLowerCase();
+      return type.includes(lower) || name.includes(lower);
+    });
+    return match?.report_url || match?.file_url || match?.url || '';
+  };
+
+  const links = useMemo(
+    () => ({
+      qa: findReportUrl('qa'),
+      qto: findReportUrl('qto'),
+      boq: findReportUrl('boq'),
+      interior: findReportUrl('interior'),
+      consolidation: findReportUrl('consolidation'),
+    }),
+    [reports]
+  );
+
+  const openLink = (url?: string) => {
+    if (!url) return;
+    // open in new tab as a fallback; preferred is downloading via fetch
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  const downloadFromUrl = async (url: string, filename?: string) => {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Failed to fetch report: ${res.status}`);
+      const blob = await res.blob();
+      const aUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = aUrl;
+      a.download = filename || 'report.pdf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(aUrl);
+    } catch (err) {
+      console.error('Download failed', err);
+      // fallback to opening link
+      openLink(url);
+    }
+  };
+
+  const handleDownload = async (reportType: string) => {
+    // Prefer local in-memory stored reports (uploaded during session)
+    if (localReports[reportType as keyof typeof localReports]) {
+      const stored = localStorage.getItem(
+        `bim_report_${projectUuid}_${reportType}`
+      );
+      if (stored) {
+        const blob = new Blob([stored], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${reportType}-report.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+      return;
+    }
+
+    // Use persisted report links fetched from BIM service
+    const url = links[reportType as keyof typeof links] as string | undefined;
+    if (url) {
+      await downloadFromUrl(url, `${reportType.toUpperCase()}.pdf`);
+      return;
+    }
+
+    // No direct link: try to find via generic report rows
+    const fallback = findReportUrl(reportType);
+    if (fallback) {
+      await downloadFromUrl(fallback, `${reportType.toUpperCase()}.pdf`);
+    }
+  };
+
+  const generateInteriorDataPack = async () => {
+    if (!designId || !designId.trim()) return '';
+    setInteriorLoading(true);
+    try {
+      const urlPath = `${process.env.NEXT_PUBLIC_PROJECT_API}/projects/${projectUuid}/interior-data-pack?design_id=${encodeURIComponent(
+        designId.trim()
+      )}`;
+      const res = await fetch(urlPath, { method: 'POST' });
+      const payload = await res.json();
+      if (!res.ok) {
+        console.error('Interior data pack generation failed', payload);
+        return '';
+      }
+      return payload?.data?.url || payload?.data?.download_url || payload?.data?.file_url || '';
+    } catch (err) {
+      console.error('Interior data pack error', err);
+      return '';
+    } finally {
+      setInteriorLoading(false);
+    }
+  };
+
+  const handleInteriorRefresh = async () => {
+    await generateInteriorDataPack();
+    await loadReports();
+  };
+
+  const handleInteriorDownload = async () => {
+    if (links.interior) {
+      await downloadFromUrl(links.interior, `INTERIOR_BOM_${projectUuid}.json`);
+      return;
+    }
+    const generatedUrl = await generateInteriorDataPack();
+    if (generatedUrl) {
+      await downloadFromUrl(generatedUrl, `INTERIOR_BOM_${projectUuid}.json`);
+    }
+  };
+
+  const onDownloadAll = async () => {
+    if (bimModelUrl) {
+      await downloadFromUrl(bimModelUrl, `BIM_MODEL_${projectUuid}`);
+    }
+
+    await handleDownload('qa');
+    await handleDownload('qto');
+    await handleDownload('boq');
+    await handleDownload('consolidation');
+    await handleInteriorDownload();
+  };
+
   return (
-    <div className="space-y-10" style={{ fontFamily: "'Outfit', sans-serif" }}>
-      <div className="space-y-5">
-        <h3 className="text-[18px] font-bold text-black">BIM Reports</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <ReportCard title="QA report" />
-          <ReportCard title="QTO report" />
-          <ReportCard title="BOQ report" />
+    <div className="mt-12 space-y-10">
+      <div>
+        <div className="flex justify-between items-center mb-6">
+          <div className="space-y-1">
+            <h3 className="text-[22px] font-bold text-[#333B69]">
+              Reports and Downloads
+            </h3>
+            <p className="text-[#718EBF] text-[16px]">
+              Download the latest generated reports
+            </p>
+          </div>
+          <button
+            onClick={onDownloadAll}
+            disabled={isLoading}
+            className="flex items-center gap-2 px-6 py-3 border border-[#0F172A] bg-[#1E293B] text-white rounded-lg font-medium hover:bg-[#0F172A] transition disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Download size={16} /> Download All
+          </button>
+        </div>
+
+        <p className="font-bold text-[#333B69] mb-4">BIM Model</p>
+        <div className="grid grid-cols-3 gap-6">
+          <ReportCard
+            title="QA Report"
+            onDownload={() => handleDownload('qa')}
+            disabled={!links.qa && !localReports.qa}
+            isLoading={isLoading}
+            secondaryLabel="Refresh"
+            onSecondaryAction={loadReports}
+            secondaryDisabled={isLoading}
+            secondaryLoading={isLoading}
+            secondaryIconOnly
+          />
+          <ReportCard
+            title="QTO Report"
+            onDownload={() => handleDownload('qto')}
+            disabled={!links.qto && !localReports.qto}
+            isLoading={isLoading}
+            secondaryLabel="Refresh"
+            onSecondaryAction={loadReports}
+            secondaryDisabled={isLoading}
+            secondaryLoading={isLoading}
+            secondaryIconOnly
+          />
+          <ReportCard
+            title="BOQ Report"
+            onDownload={() => handleDownload('boq')}
+            disabled={!links.boq && !localReports.boq}
+            isLoading={isLoading}
+            secondaryLabel="Refresh"
+            onSecondaryAction={loadReports}
+            secondaryDisabled={isLoading}
+            secondaryLoading={isLoading}
+            secondaryIconOnly
+          />
         </div>
       </div>
 
-      <div className="space-y-5">
-        <h3 className="text-[18px] font-bold text-black">Interior Reports</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <ReportCard title="Interior Data Pack" />
-          <ReportCard title="Pricing report" />
+      <div>
+        <p className="font-bold text-[#333B69] mb-4">Interior Reports</p>
+        <div className="mb-5">
+          <label htmlFor="design-id" className="block text-[13px] font-semibold text-[#333B69] mb-2">
+            Design ID <span className="text-red-600">*</span>
+          </label>
+          <div className="flex items-center gap-2">
+            <input
+              id="design-id"
+              value={designId}
+              onChange={(e) => setDesignId(e.target.value)}
+              placeholder="Project ID or URL"
+              className="h-[44px] flex-1 max-w-[360px] rounded-lg border border-[#DFE4EA] px-4 text-[14px] text-[#1E293B] placeholder:text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#1E293B]/10"
+            />
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-6">
+          <ReportCard
+            title="Interior Model Data Pack"
+            onDownload={handleInteriorDownload}
+            disabled={!links.interior && !designId}
+            isLoading={isLoading}
+            secondaryLabel="Refresh"
+            onSecondaryAction={handleInteriorRefresh}
+            secondaryDisabled={!designId || interiorLoading}
+            secondaryLoading={interiorLoading}
+            secondaryIconOnly
+          />
         </div>
       </div>
 
-      <div className="space-y-5">
-        <h3 className="text-[18px] font-bold text-black">Consolidation Reports</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <ReportCard title="Interior Data Pack" />
+      <div>
+        <p className="font-bold text-[#333B69] mb-4">Consolidation Report</p>
+        <div className="grid grid-cols-3 gap-6">
+          <ReportCard
+            title="Consolidation report"
+            onDownload={() => handleDownload('consolidation')}
+            disabled={!links.consolidation}
+            isLoading={isLoading}
+            secondaryLabel="Refresh"
+            onSecondaryAction={loadReports}
+            secondaryDisabled={isLoading}
+            secondaryLoading={isLoading}
+            secondaryIconOnly
+          />
         </div>
       </div>
     </div>
