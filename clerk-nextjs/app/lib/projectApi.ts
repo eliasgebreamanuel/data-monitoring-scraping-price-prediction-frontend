@@ -1,74 +1,58 @@
 const PROJECT_BASE_URL = process.env.NEXT_PUBLIC_PROJECT_API;
 const USER_BASE_URL = process.env.NEXT_PUBLIC_USER_API;
 
-export async function getProjects() {
+async function handleResponse(res: Response) {
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`API Error: ${res.status} - ${text}`);
+  }
+  return res.json();
+}
+
+export async function getProjects(token: string) {
   const res = await fetch(`${PROJECT_BASE_URL}/projects/`, {
+    headers: { "Authorization": `Bearer ${token}` },
     cache: 'no-store'
   });
-  
-  if (!res.ok) {
-    const text = await res.text();
-    console.error("Backend Error:", text);
-    throw new Error(`Server Error: ${res.status} - ${text}`);
-  }
-  
-  return res.json();
+  return handleResponse(res);
 }
 
-export async function getUserByClerkId(clerkId: string) {
+export async function getUserByClerkId(clerkId: string, token: string) {
   const res = await fetch(`${USER_BASE_URL}/user/clerk/${clerkId}`, {
+    headers: { "Authorization": `Bearer ${token}` },
     cache: 'no-store'
   });
-  
-  if (!res.ok) {
-    console.error(`User with Clerk ID ${clerkId} not found or server error.`);
-    return null;
-  }
-  return res.json();
+  return handleResponse(res);
 }
 
-export async function getProject(id: string) {
+export async function getProject(id: string, token: string) {
   const res = await fetch(`${PROJECT_BASE_URL}/projects/${id}`, {
+    headers: { "Authorization": `Bearer ${token}` },
     cache: 'no-store'
   });
-
-  if (!res.ok) {
-    const text = await res.text();
-    console.log("Detail response is ", text);
-    throw new Error(`Failed to fetch project: ${res.status} ${text}`);
-  }
-
-  return res.json();
+  return handleResponse(res);
 }
 
-export async function createProject(data: any) {
+export async function createProject(data: any, token: string) {
   const res = await fetch(`${PROJECT_BASE_URL}/projects/`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Authorization": `Bearer ${token}`,
+      "Content-Type": "application/json" 
+    },
     body: JSON.stringify(data),
   });
-
-  if (!res.ok) {
-    const errorText = await res.text();
-    console.error("Create Project Error:", errorText);
-    throw new Error(`Failed to create project: ${res.status} ${errorText}`);
-  }
-
-  return res.json();
+  return handleResponse(res);
 }
 
-export async function updateProject(id: string, data: any) {
+export async function updateProject(id: string, data: any, token: string) {
   const res = await fetch(`${PROJECT_BASE_URL}/projects/${id}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Authorization": `Bearer ${token}`,
+      "Content-Type": "application/json" 
+    },
     body: JSON.stringify(data),
   });
-
-  if (!res.ok) {
-    const errorText = await res.text();
-    console.error("Update Project Error:", errorText);
-    throw new Error(`Failed to update project: ${res.status} ${errorText}`);
-  }
-
-  return res.json();
+  return handleResponse(res);
 }

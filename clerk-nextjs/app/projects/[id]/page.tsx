@@ -1,6 +1,6 @@
-
+import { auth } from "@clerk/nextjs/server";
 import { getProject } from "@/app/lib/projectApi";
-import Link from "next/link";
+import { redirect } from "next/navigation";
 import Sidebar from "../../components/SideBar";
 import DetailHeader from "../../components/project-detail/DetailHeader";
 import StatusTracker from "../../components/project-detail/StatusTracker";
@@ -13,7 +13,15 @@ export default async function ProjectDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const res = await getProject(id);
+  
+  const { getToken } = await auth();
+  const token = await getToken();
+
+  if (!token) {
+    redirect("/sign-in");
+  }
+
+  const res = await getProject(id, token);
   const project = res?.data;
 
   if (!project) {

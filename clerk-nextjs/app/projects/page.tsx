@@ -1,4 +1,4 @@
-import { currentUser } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server"; // Added auth
 import { redirect } from "next/navigation";
 import { getProjects, getUserByClerkId } from "../lib/projectApi";
 import Sidebar from "../components/SideBar";
@@ -7,19 +7,21 @@ import ProjectTable from "../components/project/ProjectTable";
 
 export default async function ProjectPage() {
   const clerkUser = await currentUser();
-  
-  if (!clerkUser) {
+  const { getToken } = await auth();
+  const token = await getToken();
+
+  if (!clerkUser || !token) {
     redirect("/sign-in");
   }
 
-  const dbUser = await getUserByClerkId(clerkUser.id);
-  const internalUuid = dbUser?.user_uuid;
-  const res = await getProjects();
-  const myProjects = res.data.filter((p: any) => p.owner_uuid === internalUuid);
+  const dbUser = await getUserByClerkId(clerkUser.id, token);
+  const res = await getProjects(token);
+
+  const myProjects = res?.data || [];
+
   return (
     <div className="flex min-h-screen bg-[#FAFDFF]">
       <Sidebar />
-
       <main className="ml-[223px] flex-1 p-10">
         <div className="mx-auto max-w-[1200px]">
           <ProjectHeader />
