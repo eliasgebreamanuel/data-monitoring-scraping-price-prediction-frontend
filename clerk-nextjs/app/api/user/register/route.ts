@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     email,
   }
 
-  const apiUrl = process.env.API_URL
+  const apiUrl = process.env.NEXT_PUBLIC_USER_API
 
   if (!apiUrl) {
     return NextResponse.json({ message: 'API_URL is not configured.' }, { status: 500 })

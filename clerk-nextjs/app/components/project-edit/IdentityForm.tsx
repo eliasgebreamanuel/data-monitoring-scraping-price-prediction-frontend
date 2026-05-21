@@ -5,38 +5,26 @@ import { Country, City } from 'country-state-city';
 import { useEffect, useState } from 'react';
 
 export default function IdentityForm({ form, updateForm, errors }: any) {
-  // Get all countries
   const allCountries = Country.getAllCountries();
-
-  // State to hold cities of the selected country
   const [cities, setCities] = useState<any[]>([]);
 
-  // Find the selected country object
-  const selectedCountry = allCountries.find(
-    (c) => c.name === form.country
-  );
+  const selectedCountry = allCountries.find((c) => c.name === form.country);
 
   useEffect(() => {
     if (selectedCountry) {
-      // Fetch cities for selected country
-      const countryCities = City.getCitiesOfCountry(
-        selectedCountry.isoCode
-      );
-
+      const countryCities = City.getCitiesOfCountry(selectedCountry.isoCode);
       setCities(countryCities || []);
     } else {
       setCities([]);
     }
   }, [form.country, selectedCountry]);
 
-  const handleCountryChange = (
-    e: React.ChangeEvent<HTMLSelectElement>
-  ) => {
+  const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const countryName = e.target.value;
 
     updateForm({
       country: countryName,
-      city: '', // Reset city when country changes
+      city: '',
     });
   };
 
@@ -47,8 +35,6 @@ export default function IdentityForm({ form, updateForm, errors }: any) {
       </h2>
 
       <div className="space-y-4">
-
-        {/* Project Name */}
         <div className="space-y-1.5">
           <label className="text-[14px] font-medium text-[#11181C]">
             Project Name *
@@ -56,15 +42,11 @@ export default function IdentityForm({ form, updateForm, errors }: any) {
 
           <input
             className={`w-full h-[45px] border ${
-              errors?.project_name
-                ? 'border-red-500'
-                : 'border-[#DFE4EA]'
+              errors?.project_name ? 'border-red-500' : 'border-[#DFE4EA]'
             } rounded-lg px-4 text-[14px]`}
             placeholder="Project Name"
             value={form.project_name}
-            onChange={(e) =>
-              updateForm({ project_name: e.target.value })
-            }
+            onChange={(e) => updateForm({ project_name: e.target.value })}
           />
 
           {errors?.project_name ? (
@@ -78,7 +60,6 @@ export default function IdentityForm({ form, updateForm, errors }: any) {
           )}
         </div>
 
-        {/* Country */}
         <div className="space-y-1.5">
           <label className="text-[14px] font-medium text-[#11181C]">
             Country *
@@ -87,9 +68,7 @@ export default function IdentityForm({ form, updateForm, errors }: any) {
           <div className="relative">
             <select
               className={`w-full h-[45px] border ${
-                errors?.country
-                  ? 'border-red-500'
-                  : 'border-[#DFE4EA]'
+                errors?.country ? 'border-red-500' : 'border-[#DFE4EA]'
               } rounded-lg px-4 text-[14px] appearance-none bg-white`}
               value={form.country}
               onChange={handleCountryChange}
@@ -97,10 +76,7 @@ export default function IdentityForm({ form, updateForm, errors }: any) {
               <option value="">Select Country</option>
 
               {allCountries.map((country) => (
-                <option
-                  key={country.isoCode}
-                  value={country.name}
-                >
+                <option key={country.isoCode} value={country.name}>
                   {country.name}
                 </option>
               ))}
@@ -119,7 +95,6 @@ export default function IdentityForm({ form, updateForm, errors }: any) {
           )}
         </div>
 
-        {/* City */}
         <div className="space-y-1.5">
           <label className="text-[14px] font-medium text-[#11181C]">
             City *
@@ -129,26 +104,17 @@ export default function IdentityForm({ form, updateForm, errors }: any) {
             <select
               disabled={!form.country}
               className={`w-full h-[45px] border ${
-                errors?.city
-                  ? 'border-red-500'
-                  : 'border-[#DFE4EA]'
+                errors?.city ? 'border-red-500' : 'border-[#DFE4EA]'
               } rounded-lg px-4 text-[14px] appearance-none bg-white disabled:bg-slate-50 disabled:cursor-not-allowed`}
               value={form.city}
-              onChange={(e) =>
-                updateForm({ city: e.target.value })
-              }
+              onChange={(e) => updateForm({ city: e.target.value })}
             >
               <option value="">
-                {form.country
-                  ? 'Select City'
-                  : 'Choose a country first'}
+                {form.country ? 'Select City' : 'Choose a country first'}
               </option>
 
               {cities.map((city) => (
-                <option
-                  key={`${city.name}-${city.latitude}`}
-                  value={city.name}
-                >
+                <option key={`${city.name}-${city.latitude}`} value={city.name}>
                   {city.name}
                 </option>
               ))}
@@ -167,7 +133,6 @@ export default function IdentityForm({ form, updateForm, errors }: any) {
           )}
         </div>
 
-        {/* Site Address */}
         <div className="space-y-1.5">
           <label className="text-[14px] font-medium text-[#11181C]">
             Site Address *
@@ -175,15 +140,11 @@ export default function IdentityForm({ form, updateForm, errors }: any) {
 
           <input
             className={`w-full h-[45px] border ${
-              errors?.address
-                ? 'border-red-500'
-                : 'border-[#DFE4EA]'
+              errors?.address ? 'border-red-500' : 'border-[#DFE4EA]'
             } rounded-lg px-4 text-[14px]`}
             placeholder="Address"
             value={form.address}
-            onChange={(e) =>
-              updateForm({ address: e.target.value })
-            }
+            onChange={(e) => updateForm({ address: e.target.value })}
           />
 
           {errors?.address && (
@@ -193,7 +154,6 @@ export default function IdentityForm({ form, updateForm, errors }: any) {
           )}
         </div>
 
-        {/* Scope of Work */}
         <div className="space-y-1.5 pt-2">
           <label className="text-[14px] font-medium text-[#11181C]">
             Scope Of Work *
@@ -201,17 +161,11 @@ export default function IdentityForm({ form, updateForm, errors }: any) {
 
           <textarea
             className={`w-full min-h-[143px] border ${
-              errors?.scope_of_work
-                ? 'border-red-500'
-                : 'border-[#DFE4EA]'
+              errors?.scope_of_work ? 'border-red-500' : 'border-[#DFE4EA]'
             } rounded-lg p-4 text-[14px] text-slate-700`}
             placeholder="Describe the scope..."
             value={form.scope_of_work}
-            onChange={(e) =>
-              updateForm({
-                scope_of_work: e.target.value,
-              })
-            }
+            onChange={(e) => updateForm({ scope_of_work: e.target.value })}
           />
 
           {errors?.scope_of_work && (
@@ -220,7 +174,6 @@ export default function IdentityForm({ form, updateForm, errors }: any) {
             </p>
           )}
         </div>
-
       </div>
     </div>
   );

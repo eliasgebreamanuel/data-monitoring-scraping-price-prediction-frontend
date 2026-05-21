@@ -40,7 +40,6 @@ export default function ProjectCreatePage() {
       {
         milestone_title: "",
         milestone_description: "",
-        milestone_start_date: today,
         milestone_end_date: today,
       }
     ],
@@ -119,7 +118,6 @@ export default function ProjectCreatePage() {
 
       const result = await res.json();
       if (!res.ok) throw new Error(result.message || "Failed to save project");
-
       router.push(`/projects/${result.data.project_uuid}`);
     } catch (err: any) {
       setGeneralError(err.message);
