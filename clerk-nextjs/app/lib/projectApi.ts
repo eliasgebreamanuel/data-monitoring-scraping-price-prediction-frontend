@@ -1,8 +1,30 @@
-const PROJECT_BASE_URL = process.env.NEXT_PUBLIC_PROJECT_API;
-const USER_BASE_URL = process.env.NEXT_PUBLIC_USER_API;
+const PROJECT_BASE_URL =
+  process.env.NEXT_PUBLIC_PROJECT_API || process.env.PROJECT_API_URL || "";
+const USER_BASE_URL =
+  process.env.NEXT_PUBLIC_USER_API || process.env.USER_API_URL || "";
+
+function ensureBaseUrl(baseUrl: string, keyName: string) {
+  if (!baseUrl) {
+    throw new Error(
+      `Missing API base URL. Set ${keyName} in your environment configuration.`
+    );
+  }
+  return baseUrl.replace(/\/+$/, "");
+}
+
+async function safeFetch(input: string, init?: RequestInit) {
+  try {
+    return await fetch(input, init);
+  } catch (error: any) {
+    throw new Error(
+      `Network request failed for ${input}. Verify backend is running and reachable. Original error: ${error?.message || "unknown error"}`
+    );
+  }
+}
 
 export async function getProjects() {
-  const res = await fetch(`${PROJECT_BASE_URL}/projects/`, {
+  const baseUrl = ensureBaseUrl(PROJECT_BASE_URL, "NEXT_PUBLIC_PROJECT_API");
+  const res = await safeFetch(`${baseUrl}/projects/`, {
     cache: 'no-store'
   });
   
@@ -16,8 +38,8 @@ export async function getProjects() {
 }
 
 export async function getUserByClerkId(clerkId: string) {
-  // Fixed hardcoded URL using environment variable
-  const res = await fetch(`${USER_BASE_URL}/user/clerk/${clerkId}`, {
+  const baseUrl = ensureBaseUrl(USER_BASE_URL, "NEXT_PUBLIC_USER_API");
+  const res = await safeFetch(`${baseUrl}/user/clerk/${clerkId}`, {
     cache: 'no-store'
   });
   
@@ -29,7 +51,8 @@ export async function getUserByClerkId(clerkId: string) {
 }
 
 export async function getProject(id: string) {
-  const res = await fetch(`${PROJECT_BASE_URL}/projects/${id}`, {
+  const baseUrl = ensureBaseUrl(PROJECT_BASE_URL, "NEXT_PUBLIC_PROJECT_API");
+  const res = await safeFetch(`${baseUrl}/projects/${id}`, {
     cache: 'no-store'
   });
 
@@ -42,7 +65,8 @@ export async function getProject(id: string) {
 }
 
 export async function createProject(data: any) {
-  const res = await fetch(`${PROJECT_BASE_URL}/projects/`, {
+  const baseUrl = ensureBaseUrl(PROJECT_BASE_URL, "NEXT_PUBLIC_PROJECT_API");
+  const res = await safeFetch(`${baseUrl}/projects/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -59,7 +83,8 @@ export async function createProject(data: any) {
 }
 
 export async function updateProject(id: string, data: any) {
-  const res = await fetch(`${PROJECT_BASE_URL}/projects/${id}`, {
+  const baseUrl = ensureBaseUrl(PROJECT_BASE_URL, "NEXT_PUBLIC_PROJECT_API");
+  const res = await safeFetch(`${baseUrl}/projects/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),

@@ -37,9 +37,13 @@ export default function ProjectEditPage({ params }: { params: Promise<{ id: stri
             hard_costs_max: hCosts[1]?.trim(),
             soft_costs_min: sCosts[0]?.trim(),
             soft_costs_max: sCosts[1]?.trim(),
-            permit_type: d.permit_numbers?.[0]?.permit_type || "Building Permits",
-            permit_id: d.permit_numbers?.[0]?.id || "",
-            permit_pdf_name: d.permit_numbers?.[0]?.pdf || "",
+            permit_numbers: Array.isArray(d.permit_numbers) && d.permit_numbers.length > 0
+              ? d.permit_numbers.map((p: any) => ({
+                  permit_type: p?.permit_type || "Building Permits",
+                  id: p?.id || "",
+                  pdf_name: p?.pdf || "",
+                }))
+              : [{ permit_type: "Building Permits", id: "", pdf_name: "" }],
             milestones: milestonesArray,
           });
         } else {
@@ -71,11 +75,11 @@ export default function ProjectEditPage({ params }: { params: Promise<{ id: stri
         hard_costs: `[${form.hard_costs_min}, ${form.hard_costs_max}]`,
         soft_costs: `[${form.soft_costs_min}, ${form.soft_costs_max}]`,
 
-        permit_numbers: [{
-          permit_type: form.permit_type,
-          id: form.permit_id,
-          pdf: form.permit_pdf_name || null
-        }],
+        permit_numbers: (Array.isArray(form.permit_numbers) ? form.permit_numbers : []).map((p: any) => ({
+          permit_type: p?.permit_type || "Building Permits",
+          id: p?.id || "",
+          pdf: p?.pdf_name || null,
+        })),
 
         // ✅ Send the full milestones array (no longer using single fields)
         milestones: form.milestones,

@@ -273,18 +273,16 @@ export default function ReportsGrid({ project }: { project: ProjectLike }) {
     }
   };
 
-  const onDownloadAll = () => {
-    if (bimModelUrl) openLink(bimModelUrl);
-    Object.entries(links).forEach(([, url]) => {
-      if (url) openLink(url);
-    });
+  const onDownloadAll = async () => {
+    if (bimModelUrl) {
+      await downloadFromUrl(bimModelUrl, `BIM_MODEL_${projectUuid}`);
+    }
 
-    // Download local reports
-    Object.entries(localReports).forEach(([reportType, hasReport]) => {
-      if (hasReport) {
-        handleDownload(reportType);
-      }
-    });
+    await handleDownload('qa');
+    await handleDownload('qto');
+    await handleDownload('boq');
+    await handleDownload('consolidation');
+    await handleInteriorDownload();
   };
 
   return (
@@ -335,7 +333,7 @@ export default function ReportsGrid({ project }: { project: ProjectLike }) {
           <ReportCard
             title="BOQ Report"
             onDownload={() => handleDownload('boq')}
-            disabled={!links.boq && !localReports.boq && !bimModelUrl}
+            disabled={!links.boq && !localReports.boq}
             isLoading={isLoading}
             secondaryLabel="Refresh"
             onSecondaryAction={loadReports}
@@ -382,7 +380,7 @@ export default function ReportsGrid({ project }: { project: ProjectLike }) {
         <div className="grid grid-cols-3 gap-6">
           <ReportCard
             title="Consolidation report"
-            onDownload={() => openLink(links.consolidation)}
+            onDownload={() => handleDownload('consolidation')}
             disabled={!links.consolidation}
             isLoading={isLoading}
             secondaryLabel="Refresh"

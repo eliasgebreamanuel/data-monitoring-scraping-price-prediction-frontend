@@ -94,8 +94,9 @@ export const useBimUpload = (projectUuid: string) => {
         // We update progress flags based on header hints if available.
         const reports = parsedHeader?.reports || [];
         const qaOk = reports.includes('qa_report.pdf') || res.headers.get('content-type')?.includes('application/pdf');
-        const qtoOk = reports.includes('qto_report.pdf');
-        const boqOk = reports.includes('boq_report.pdf');
+        // Business rule: when QA fails, QTO/BOQ should not be considered generated.
+        const qtoOk = qaOk && reports.includes('qto_report.pdf');
+        const boqOk = qaOk && reports.includes('boq_report.pdf');
 
         setProgress({ qa: !!qaOk, qto: !!qtoOk, boq: !!boqOk, uploading: false });
 
