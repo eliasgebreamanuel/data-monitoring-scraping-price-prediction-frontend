@@ -139,7 +139,7 @@ export default function ForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={isSubmitting || fetchStatus === 'fetching'}
-                className="rounded-[8px] bg-[#1E293B] px-6 py-3 text-[16px] font-medium text-white transition hover:bg-[#334155] disabled:opacity-60"
+                className="rounded-[8px] bg-[#0b2d72] px-6 py-3 text-[16px] font-medium text-white transition hover:bg-[#334155] disabled:opacity-60"
               >
                 {isSubmitting ? 'Sending code...' : 'Send verification code'}
               </button>
@@ -202,7 +202,7 @@ export default function ForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={isSubmitting || fetchStatus === 'fetching'}
-                className="rounded-[8px] bg-[#1E293B] px-6 py-3 text-[16px] font-medium text-white transition hover:bg-[#334155] disabled:opacity-60"
+                className="rounded-[8px] bg-[#0b2d72] px-6 py-3 text-[16px] font-medium text-white transition hover:bg-[#334155] disabled:opacity-60"
               >
                 {isSubmitting ? 'Resetting password...' : 'Reset password'}
               </button>

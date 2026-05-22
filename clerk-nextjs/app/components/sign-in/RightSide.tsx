@@ -264,14 +264,14 @@ export default function RightSide() {
 
               <div className="mt-[12px] flex items-center gap-[10px]">
                 <input required type="checkbox" className="h-[20px] w-[20px] rounded-[4px] border-[#DFE4EA]" />
-                <p className="font-['Inter'] text-[12px] text-[#637381]">
-                  Agree to the <span className="underline">Terms and Conditions</span>
+                <p className="font-['Inter'] text-[11px] text-[#637381]">
+                  Agree to the <span className="text-[#0b2d72] ">Terms and Conditions </span>and our <span className="text-[#0b2d72] ">Privacy Policy</span>
                 </p>
               </div>
 
             <button
               disabled={isSubmitting || !isLoaded}
-              className="mt-4 h-[48px] w-full rounded-[8px] bg-[#1E293B] font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+              className="mt-4 h-[48px] w-full rounded-[8px] bg-[#0b2d72] font-medium text-white transition hover:opacity-90 disabled:opacity-50"
             >
               {isSubmitting ? 'Creating account...' : 'Register'}
             </button>
@@ -311,7 +311,7 @@ export default function RightSide() {
 
               <p className="mt-[16px] text-center font-['Inter'] text-[12px] text-[#637381]">
                 Already have an account?{' '}
-                <Link href="/sign-in" className="font-semibold text-[#1E293B]">
+                <Link href="/sign-in" className="font-semibold text-[#0b2d72]">
                   Login
                 </Link>
               </p>
@@ -333,7 +333,7 @@ export default function RightSide() {
             {error && <p className="text-sm text-red-600">{error}</p>}
             <button
               disabled={isSubmitting}
-              className="h-[48px] w-full rounded-[8px] bg-[#1E293B] font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+              className="h-[48px] w-full rounded-[8px] bg-[#0b2d72] font-medium text-white transition hover:opacity-90 disabled:opacity-50"
             >
               {isSubmitting ? 'Verifying...' : 'Verify and continue'}
             </button>
